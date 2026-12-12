@@ -1,9 +1,11 @@
+import { assets } from './assets'
+
 export const profile = {
   name: 'Kalyan Kumar Reddy Challa',
   email: 'kalyanchalla44@gmail.com',
   github: 'https://github.com/Kalyan-4406',
   linkedin: 'https://www.linkedin.com/in/kalyan-c-0b92422b8/',
-  resume: '/Kalyan-Challa-Resume.pdf',
+  resume: assets.resume,
 }
 
 export type HeroMode = 'developer' | 'sneakerhead' | 'off-duty'

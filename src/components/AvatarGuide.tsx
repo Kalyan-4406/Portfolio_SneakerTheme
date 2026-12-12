@@ -1,3 +1,4 @@
+import { assets } from '../data/assets'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Volume2, Square } from 'lucide-react'
 import { topics } from '../data/portfolio'
@@ -55,7 +56,7 @@ export default function AvatarGuide({ initialTopic, onClose }: { initialTopic: T
   return <Modal titleId="avatar-dialog-title" onClose={close} className="avatar-modal">
     <div className="avatar-guide-heading"><span className="mono">THE PERSON BEHIND THE PIXELS</span><span className="avatar-guide-counter mono">{String(topics.findIndex(item => item.id === topicId) + 1).padStart(2, '0')} / 08</span></div>
     <div className="avatar-guide-layout">
-      <div className={`avatar-guide-portrait ${speaking ? 'is-speaking' : ''}`}><Tilt><div className="portrait-disc" aria-hidden="true" /><img src="/images/avatar.webp" width="800" height="731" alt="Friendly illustrated avatar guide" /></Tilt><span className="avatar-caption mono">{speaking ? 'INTRODUCING MY WORLD…' : 'A LITTLE MORE ME.'}</span></div>
+      <div className={`avatar-guide-portrait ${speaking ? 'is-speaking' : ''}`}><Tilt><div className="portrait-disc" aria-hidden="true" /><img src={assets.avatar} width="800" height="731" alt="Friendly illustrated avatar guide" /></Tilt><span className="avatar-caption mono">{speaking ? 'INTRODUCING MY WORLD…' : 'A LITTLE MORE ME.'}</span></div>
       <div className="avatar-guide-copy">
         <div className="guide-topics" role="group" aria-label="Avatar introduction modes">{topics.map(item => <button key={item.id} onClick={() => choose(item.id)} aria-pressed={topicId === item.id}>{item.label}</button>)}</div>
         <div aria-live="polite" aria-atomic="true" className="guide-story"><p className="mono red">{topic.accent}</p><h2 id="avatar-dialog-title">{topic.heading}</h2><p>{topic.body}</p><p>{topic.detail}</p></div>

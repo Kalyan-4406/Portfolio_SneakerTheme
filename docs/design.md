@@ -33,4 +33,4 @@ Exact prompts are recorded in the image generation conversation. Production file
 
 ## Implementation decisions
 
-Full professional skill groups are retained from the resume, extending the condensed concept ledger. A separate comfort-food tab ensures every requested hobby has a dedicated introduction. Read-aloud is an explicit action with stop control and an unavailable-browser fallback. No deployment automation is included, per the user's updated instruction.
+Full professional skill groups are retained from the resume, extending the condensed concept ledger. A separate comfort-food tab ensures every requested hobby has a dedicated introduction. Read-aloud is an explicit action with stop control and an unavailable-browser fallback. The owner subsequently authorized GitHub Pages deployment. A manual Pages workflow validates the build before publishing; assets and the resume respect the repository subdirectory. Vercel remains unconfigured.

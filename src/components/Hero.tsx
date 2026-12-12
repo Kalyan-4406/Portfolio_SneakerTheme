@@ -1,3 +1,4 @@
+import { assets } from '../data/assets'
 import { useState } from 'react'
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { heroModes } from '../data/portfolio'
@@ -23,12 +24,12 @@ export default function Hero({ onMeetAvatar }: { onMeetAvatar: (topic: TopicId) 
           <div className="paint-stroke" aria-hidden="true" />
           <span className="art-note art-note-top">CODE. COURT.<br />CULTURE.</span>
           <div className="shoe-orbit" aria-hidden="true" />
-          <img className="hero-sneaker" src="/images/sneaker.webp" width="1200" height="800" alt="Original red, black and ivory high-top sneaker, floating in a three-quarter pose" fetchPriority="high" />
+          <img className="hero-sneaker" src={assets.sneaker} width="1200" height="800" alt="Original red, black and ivory high-top sneaker, floating in a three-quarter pose" fetchPriority="high" />
           <Star className="hero-star" />
           <span className="art-note art-note-side">A LITTLE<br />DIFFERENT<br />BY DESIGN.</span>
         </Tilt>
         <button className="avatar-ticket" onClick={() => onMeetAvatar(mode === 'sneakerhead' ? 'style' : mode === 'off-duty' ? 'friends' : 'intro')} aria-label="Meet my avatar: introduction and personal modes">
-          <div className="ticket-portrait"><img src="/images/avatar.webp" width="800" height="731" alt="" /></div>
+          <div className="ticket-portrait"><img src={assets.avatar} width="800" height="731" alt="" /></div>
           <span className="ticket-copy"><strong>Hey, I’m<br />Kalyan.</strong><span>Pick a mode.<br />Get to know<br />my world.</span><span className="ticket-link">Meet my avatar <ArrowUpRight size={18} /></span></span>
         </button>
       </div>

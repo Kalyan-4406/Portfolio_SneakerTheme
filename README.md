@@ -2,7 +2,9 @@
 
 An original sneaker-inspired portfolio built with React, TypeScript, and Vite. Red, black, ivory paper, editorial typography, layered 3D artwork, and a little personality.
 
-**Local development only. This repository has no deployment workflow and has not been deployed to Vercel or GitHub Pages.**
+**GitHub Pages target:** https://kalyan-4406.github.io/Portfolio_SneakerTheme/
+
+The Pages workflow builds, tests, and publishes on manual dispatch. Vercel is not configured.
 
 ## Run
 
@@ -13,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. The app needs no API keys, database, accounts, or environment variables. Fonts and artwork are bundled locally.
+Open **http://127.0.0.1:5173/Portfolio_SneakerTheme/**. The app needs no API keys, database, accounts, or environment variables. Fonts and artwork are bundled locally.
 
 ```sh
 npm run lint
@@ -21,7 +23,7 @@ npm run build
 npm run preview
 ```
 
-The production output is `dist/`. Preview runs at http://127.0.0.1:4317. Stop the preview before running the browser tests, which start their own preview on this dedicated port and refuse to reuse an existing server.
+The production output is `dist/`. Preview runs at http://127.0.0.1:4317/Portfolio_SneakerTheme/. Stop the preview before running the browser tests, which start their own preview on this dedicated port and refuse to reuse an existing server.
 
 ## What’s inside
 
@@ -50,7 +52,9 @@ On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they us
 
 Speech tests stub the speech engine to verify the requested text and lifecycle; actual voice availability, pronunciation, and audible playback depend on the browser and operating system. Clipboard requires a secure context or localhost. No external provider requests are needed by the app.
 
-The GitHub Actions workflow only installs, lints, builds, and tests. It does not publish the website. Test artifacts are written to the operating system's temporary directory.
+The CI workflow installs, lints, builds, and tests on pushes and pull requests. The separate **Deploy to GitHub Pages** workflow runs manually from Actions, validates the same production build, uploads `dist/`, and publishes it to Pages. Enable Pages with the GitHub Actions source before running it. Test artifacts are written to the operating system's temporary directory.
+
+The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are centralized in `src/data/assets.ts` using `import.meta.env.BASE_URL`; favicon and preload URLs use `%BASE_URL%`. The browser suite verifies the production build at that subdirectory, matching Pages hosting.
 
 ## Edit content
 

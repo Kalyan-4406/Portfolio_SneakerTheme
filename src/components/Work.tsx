@@ -1,3 +1,4 @@
+import { assets } from '../data/assets'
 import { ArrowUpRight } from 'lucide-react'
 import { fashionate, projects } from '../data/portfolio'
 import type { Project } from '../data/portfolio'
@@ -9,7 +10,7 @@ export default function Work({ onProject }: { onProject: (project: Project) => v
     <div className="work-heading"><h2>BUILT TO DO.</h2><p>Different problems. The same curiosity.</p></div>
     <article className="featured-project" id="fashionate">
       <button className="project-cover-button" onClick={() => onProject(fashionate)} aria-label="Explore Fashionate project details">
-        <Tilt><img className="fashionate-cover" src="/images/fashionate.webp" width="1200" height="800" alt="Conceptual Fashionate cover: Dress with intention, a streetwear outfit and red high-top sneaker" loading="lazy" /></Tilt>
+        <Tilt><img className="fashionate-cover" src={assets.fashionate} width="1200" height="800" alt="Conceptual Fashionate cover: Dress with intention, a streetwear outfit and red high-top sneaker" loading="lazy" /></Tilt>
       </button>
       <div className="featured-copy">
         <p className="project-status"><span />IN PROGRESS</p>

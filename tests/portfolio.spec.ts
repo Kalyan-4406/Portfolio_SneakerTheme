@@ -6,7 +6,8 @@ test('loads meaningful content, all artwork, and a healthy console', async ({ pa
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()}: ${response.url()}`) })
-  await page.goto('/')
+  await page.goto('./')
+  await expect(page).toHaveURL(/\/Portfolio_SneakerTheme\/$/)
   await expect(page).toHaveTitle('Kalyan Challa — Code. Court. Culture.')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('ABOUT CODE.')
   for (const id of ['work', 'person', 'off-duty', 'contact']) {
@@ -19,7 +20,7 @@ test('loads meaningful content, all artwork, and a healthy console', async ({ pa
 })
 
 test('hero modes change the introduction and real destinations without clipping', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const modes = page.getByRole('group', { name: 'Choose your side' })
   for (const [mode, heading, cta, href] of [
     ['Sneakerhead', 'GREAT KICKS.', 'Discover Fashionate', '#fashionate'],
@@ -40,7 +41,7 @@ test('hero modes change the introduction and real destinations without clipping'
 })
 
 test('avatar introduces all eight sides, traps focus, and restores it on Escape', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const opener = page.getByRole('button', { name: 'Meet my avatar: introduction and personal modes' })
   await opener.click()
   const dialog = page.getByRole('dialog')
@@ -73,7 +74,7 @@ test('read-aloud is opt-in, reads the selected story, and stops on mode changes'
       speak: (utterance: SpeechSynthesisUtterance) => Reflect.set(window, '__speechText', utterance.text),
     } })
   })
-  await page.goto('/')
+  await page.goto('./')
   await page.getByRole('button', { name: 'Meet my avatar: introduction and personal modes' }).click()
   const dialog = page.getByRole('dialog')
   expect(await page.evaluate(() => Reflect.get(window, '__speechText'))).toBe('')
@@ -91,7 +92,7 @@ test('read-aloud is opt-in, reads the selected story, and stops on mode changes'
 
 test('unsupported speech still exposes complete text introductions', async ({ page }) => {
   await page.addInitScript(() => { Reflect.deleteProperty(window, 'speechSynthesis'); Reflect.deleteProperty(window, 'SpeechSynthesisUtterance') })
-  await page.goto('/')
+  await page.goto('./')
   await page.getByRole('button', { name: 'Meet my avatar: introduction and personal modes' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('button', { name: 'Read aloud' })).toBeDisabled()
@@ -100,7 +101,7 @@ test('unsupported speech still exposes complete text introductions', async ({ pa
 })
 
 test('every project opens substantive details and Fashionate states MVP limitations', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.getByRole('button', { name: 'Explore project', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('heading', { name: 'Fashionate', exact: true })).toBeVisible()
@@ -121,7 +122,7 @@ test('every project opens substantive details and Fashionate states MVP limitati
 })
 
 test('personal interests expose the requested books, sports, food, movies, and friends', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   const section = page.locator('#off-duty')
   for (const [name, expected] of [
     ['Stories', 'U n Me… It’s Complicated'], ['Court', 'Badminton or volleyball'],
@@ -137,12 +138,12 @@ test('personal interests expose the requested books, sports, food, movies, and f
 
 test('resume downloads as a real PDF and contact links work', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/')
+  await page.goto('./')
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('link', { name: 'Download resume' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toBe('Kalyan-Challa-Resume.pdf')
-  const pdf = await page.request.get('/Kalyan-Challa-Resume.pdf')
+  const pdf = await page.request.get('./Kalyan-Challa-Resume.pdf')
   expect(pdf.status()).toBe(200)
   expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF')
   await expect(page.getByRole('link', { name: 'Say hello', exact: true })).toHaveAttribute('href', 'mailto:kalyanchalla44@gmail.com')
@@ -154,7 +155,7 @@ test('resume downloads as a real PDF and contact links work', async ({ page, con
 })
 
 test('page and avatar pass automated accessibility checks', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.locator('#contact').scrollIntoViewIfNeeded()
   await page.evaluate(() => document.fonts.ready)
   const pageScan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -165,7 +166,7 @@ test('page and avatar pass automated accessibility checks', async ({ page }) => 
 })
 
 test('reduced motion removes decorative animation and perspective', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   expect(await page.locator('.hero-sneaker').evaluate(element => getComputedStyle(element).animationName)).toBe('none')
   expect(await page.locator('.hero-art').evaluate(element => getComputedStyle(element).transform)).toBe('none')
 })

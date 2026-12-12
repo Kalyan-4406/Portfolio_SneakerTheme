@@ -11,7 +11,7 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 3,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4317',
+    baseURL: 'http://127.0.0.1:4317/Portfolio_SneakerTheme/',
     launchOptions: process.platform === 'win32' ? { channel: 'chrome' } : {},
     reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
@@ -22,7 +22,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4317 --strictPort',
-    url: 'http://127.0.0.1:4317',
+    url: 'http://127.0.0.1:4317/Portfolio_SneakerTheme/',
     reuseExistingServer: false,
   },
 })

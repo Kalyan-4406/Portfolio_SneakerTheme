@@ -1,3 +1,4 @@
+import { assets } from '../data/assets'
 import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { topics } from '../data/portfolio'
@@ -14,7 +15,7 @@ export default function OffDuty({ onMeetAvatar }: { onMeetAvatar: (id: TopicId) 
       <SectionLabel number="03">OFF THE CLOCK</SectionLabel>
       <h2>SAME PERSON. <span className="red italic">DIFFERENT LACES.</span></h2>
       <div className="off-duty-layout">
-        <Tilt className="off-duty-portrait"><div className="portrait-disc" aria-hidden="true" /><img src="/images/avatar.webp" width="800" height="731" alt="Kalyan’s illustrated 3D avatar in a red streetwear jacket" loading="lazy" /><span className="portrait-signature" aria-hidden="true">kc.</span></Tilt>
+        <Tilt className="off-duty-portrait"><div className="portrait-disc" aria-hidden="true" /><img src={assets.avatar} width="800" height="731" alt="Kalyan’s illustrated 3D avatar in a red streetwear jacket" loading="lazy" /><span className="portrait-signature" aria-hidden="true">kc.</span></Tilt>
         <div className="off-duty-copy">
           <div className="topic-tabs" role="group" aria-label="Explore personal interests">{personalTopics.map(item => <button key={item.id} aria-pressed={topicId === item.id} onClick={() => setTopicId(item.id)}>{item.label}</button>)}</div>
           <div className="topic-content" aria-live="polite" aria-atomic="true" key={topic.id}><p className="topic-accent mono">{topic.accent}</p><h3>{topic.heading}</h3><p>{topic.body}</p><p className="topic-detail">{topic.detail}</p></div>
