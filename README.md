@@ -2,7 +2,7 @@
 
 An original sneaker-inspired portfolio built with React, TypeScript, and Vite. Red, black, ivory paper, editorial typography, layered 3D artwork, and a little personality.
 
-**GitHub Pages target:** https://kalyan-4406.github.io/Portfolio_SneakerTheme/
+**Live portfolio:** https://kalyan-4406.github.io/Portfolio_SneakerTheme/
 
 The Pages workflow builds, tests, and publishes on manual dispatch. Vercel is not configured.
 
@@ -25,19 +25,37 @@ npm run preview
 
 The production output is `dist/`. Preview runs at http://127.0.0.1:4317/Portfolio_SneakerTheme/. Stop the preview before running the browser tests, which start their own preview on this dedicated port and refuse to reuse an existing server.
 
-## What’s inside
+## The studio and the worlds
 
-- Three hero modes: Developer, Sneakerhead, and Off duty, each with its own introduction and navigation destinations.
-- Original transparent 3D sneaker and avatar artwork, pointer-responsive perspective, depth layers, and subtle motion.
-- An interactive avatar guide with eight introductions: Meet me, The developer, Style, Stories, Court, Cinema, Comfort food, and Good company.
-- Optional browser text-to-speech with stop controls, cancellation on mode changes/close, and a text fallback. This is a curated introduction guide; it does not use a chatbot or external model API.
-- Featured **Fashionate**, accurately labeled as an ongoing local-first MVP, plus detailed project dialogs for VaakMitra, ImmunoGraph, Living Documentation, and Smart Trolley.
-- Resume-based biography, education, complete skill groups, and a downloadable PDF.
-- Personal interests: romantic novels including *U n Me… It’s Complicated* and *Until Love Sets Us Apart*; badminton; volleyball; Telugu cinema in theatres; ragi sangati with naatu kodi; ice cream; sneakers; fashion; and time with friends.
-- Email, copy-to-clipboard, verified GitHub and LinkedIn destinations.
-- Responsive layouts, semantic landmarks, native modal focus management, keyboard controls, and reduced-motion support.
+The portfolio uses hash routes, so every page can be linked directly and refreshed on GitHub Pages.
 
-Fashionate details distinguish implemented MVP functionality, the fictional demo catalog, and optional AI/live-shopping integrations. Other project dialogs link to email for discussion rather than fabricating repository or live-demo URLs.
+- **Studio:** Overview, Projects, About, Contact, and five full project case studies.
+- **The rotation:** University Blue, Chicago, Court Purple, Volt, and Panda. Each colourway changes the palette and original sneaker artwork; the selected studio colourway persists locally.
+- **The Storybook:** seven original personal chapters, contents, progress controls, saved reading position, and optional browser narration.
+- **Alien Signal:** four playful power modes, changing banter, and an original sci-fi soundtrack.
+- **The AI Lab:** project selection with overview, pipeline, and evidence views. This is a curated project explorer, not live model inference.
+- **The Workbench:** an embedded-system flow diagram and an interactive sample RFID billing state machine. Sample items and prices are fictional; no hardware is connected.
+- **Home Plate:** ragi sangati with naatu kodi and an ice-cream scene, with real image and copy changes.
+- **The Rotation:** Fashionate, style interests, searchable projects, case studies, and repository links.
+- **Courts & Cinema:** badminton, volleyball, friends, and Telugu movies in a theatre.
+- **Avatar guide:** eight introductions with opt-in read-aloud, stop controls, keyboard focus management, and a text fallback.
+- **Professional content:** resume-based biography, education, complete skill groups, downloadable PDF, email, clipboard, GitHub, and LinkedIn.
+
+### Project repositories
+
+| Project | Source |
+| --- | --- |
+| Fashionate | https://github.com/Kalyan-4406/Fashionate |
+| VaakMitra | https://github.com/Ajey95/VaakMitra |
+| ImmunoGraph | https://github.com/Ajey95/immuno-graph |
+| Living Documentation | https://github.com/DocPulseAI/documents-generator |
+| Smart Trolley | https://github.com/Ajey95/TrolleyMakers |
+
+Links point to verified project sources, including repositories owned by other accounts and the DocPulseAI organization. They do not imply sole ownership or maintenance by the portfolio owner. Fashionate remains an ongoing single-user MVP with a fictional catalog and optional AI/live-shopping integrations.
+
+### Music
+
+**Alien Signal** is an original 118 BPM sci-fi action loop, inspired by the energy of early-2000s action cartoons and the requested Ben 10 mood. It is not the television theme recording or a transcription of its melody. The composition uses browser Web Audio oscillators and synthesized percussion; no audio samples, remote services, keys, downloads, or autoplay are used. Play/pause, volume, and audio state are real. Music is loaded only when requested and stops on pause or page exit.
 
 ## Browser checks
 
@@ -48,21 +66,24 @@ npm run build
 npm test
 ```
 
-On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Twenty browser scenarios run across desktop (1536×1024) and mobile (390×844): content and asset loading, console/network health, mode switching and clipping, all avatar introductions, modal focus/keyboard behavior, simulated speech lifecycle and unsupported-speech fallback, every project, all personal topics, PDF download, clipboard and contact destinations, automated axe accessibility checks, and reduced motion.
+On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Thirty-four browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, navigation/history, project filters and repository destinations, seven worlds, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility, reduced motion, and unknown-route recovery.
 
 Speech tests stub the speech engine to verify the requested text and lifecycle; actual voice availability, pronunciation, and audible playback depend on the browser and operating system. Clipboard requires a secure context or localhost. No external provider requests are needed by the app.
 
 The CI workflow installs, lints, builds, and tests on pushes and pull requests. The separate **Deploy to GitHub Pages** workflow runs manually from Actions, validates the same production build, uploads `dist/`, and publishes it to Pages. Enable Pages with the GitHub Actions source before running it. Test artifacts are written to the operating system's temporary directory.
 
-The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are centralized in `src/data/assets.ts` using `import.meta.env.BASE_URL`; favicon and preload URLs use `%BASE_URL%`. The browser suite verifies the production build at that subdirectory, matching Pages hosting.
+The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are centralized in `src/data/assets.ts` using `import.meta.env.BASE_URL`; the favicon URL uses `%BASE_URL%`. The browser suite verifies the production build at that subdirectory, matching Pages hosting.
 
 ## Edit content
 
 | File | Purpose |
 | --- | --- |
-| `src/data/portfolio.ts` | Identity, links, hero modes, avatar stories, project details, skills |
+| `src/data/portfolio.ts` | Identity, links, avatar stories, project details, skills |
 | `src/components/` | Header, hero, projects, biography, hobbies, avatar guide, contact, shared controls |
-| `src/styles.css` | Design tokens, typography, layout, motion, responsive rules |
+| `src/styles.css`, `src/redesign.css` | Shared controls, five palettes, studio/world layouts, motion and responsive rules |
+| `src/data/worlds.ts` | Colourways, seven worlds, chapter copy, project pipelines |
+| `src/audio/AlienSignal.ts` | Original synthesized music composition and audio lifecycle |
+| `src/hooks/` | Hash routes, narration, and soundtrack state |
 | `public/images/` | Optimized original WebP artwork |
 | `public/Kalyan-Challa-Resume.pdf` | Downloadable resume supplied by the owner |
 | `tests/portfolio.spec.ts` | Browser interaction and accessibility coverage |

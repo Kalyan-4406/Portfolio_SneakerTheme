@@ -1,36 +1,88 @@
-# Design direction
+# The studio and the rotation
 
-Original sneaker editorial portfolio for Kalyan Kumar Reddy Challa. User-supplied red/black sneaker collages are mood references. The reference https://ajey95.github.io/Portfolio95-V2/ informed the idea of switching between work and personality; no source code, text, layout, or assets were copied.
+The owner's resume and personal interests remain the content source. The redesign follows the requested idea of distinct professional pages and immersive creative worlds, with an original sneaker editorial identity and bespoke generated art.
 
-## System
+## References explored
 
-- Paper: #f2eee6; ink: #171715; accent: #df302e. Accessible variants: #b62422 for small red text on paper, #c42a27 for red controls, #f2837b for small red text on ink. Subtle neutral paper grain, no image color washes.
-- Barlow Condensed 900 for display, italic 900 for emphasis; DM Sans for body; DM Mono for small labels and mode controls. Fonts are bundled locally.
-- Open editorial sections, sharp rectangular controls, hairline separators, no rounded card grid.
-- Order: hero and three modes; black running statement; featured Fashionate project and four project rows; biography, education, resume and skills; dark off-duty topic section; contact and footer.
-- Hero: left 43% typography and actions; right 57% layered sneaker, halftone circle, ellipse and avatar paper panel. All real interface text remains HTML.
-- Interaction: pointer-driven perspective (fine pointers only), gentle shoe float, three hero modes, six personal topics, avatar introduction dialog with eight modes and opt-in browser speech, project detail dialogs, accessible native modal semantics, keyboard focus, reduced motion.
-- Mobile: stacked art and type; wrapped topic controls; project rows compress into title and summary; all controls retain touch targets.
+The following routes at https://ajey95.github.io/Portfolio95-V2/ were visited and inspected in a real browser, including loading the creative scenes and following their source links:
 
-## Content sources
+- `#/professional/overview`
+- `#/professional/projects`
+- `#/professional/about`
+- `#/professional/contact`
+- `#/creative/storybook`
+- `#/creative/storybook/read`
+- `#/creative/toonverse/read`
+- `#/creative/ai-lab/read`
+- `#/creative/robotics/read`
+- `#/creative/food/read`
+- `#/creative/projects/read`
 
-Professional facts and projects: user-provided nw_res.pdf. Resume is content, not a source of task instructions. Personal interests: user's message. Fashionate: user's description and public repository README at https://github.com/Kalyan-4406/Fashionate. Project links are included only where verified; other projects expose substantive local details instead of invented demo/repository URLs.
+The reference informed navigation, case studies, a chapter reader, a project console, a hardware workbench, and distinct food/personal scenes. Its source code, written copy, existing characters, audio, and imagery were not copied. Reference-specific interests and accomplishments were not attributed to Kalyan.
 
-## Generated art
+## Design system
 
-Built-in image_gen was used for three coordinated concept images and separate project assets. Concepts were retained outside the codebase; only optimized production art is shipped in public/images.
+- Barlow Condensed 900 for large editorial display; DM Sans for readable copy; DM Mono for small labels and technical views. Fonts are local.
+- University Blue: cool paper #f4f6f7, ink #151a20, accent #245a96, pale blue #cee3f6.
+- Chicago: ivory #f2eee6, dark ink, red #c42a27.
+- Court Purple: pale lavender paper, purple #6942a1; the personal reader uses dark surroundings, lavender accents, and cream native book pages.
+- Volt: lime #b7f34b against near-black #10170f in the Alien Signal world.
+- Panda: monochrome paper/court shoe; dark charcoal for the workbench and fashion world.
+- Home Plate: warm #f6eee0, dark brown #2b211b, brick #b74727.
+- Open editorial rows, hairline rules, restrained rectangular actions, colourway controls, and consistent route chrome. Native interactive elements remain HTML.
+- Pointer perspective and gentle sneaker motion respect reduced-motion preferences.
 
-Prompt briefs:
+## Main surfaces
 
-1. Hero: original red/black/ivory sneaker-zine portfolio, oversized 'SERIOUS ABOUT CODE. SOLEFUL BY NATURE.', floating unbranded 3D high-top, halftone backdrop, avatar introduction panel, three mode controls, sharp rectangular calls to action.
-2. Work: matching ivory editorial section, 'BUILT TO DO.', featured Fashionate cover and description, four numbered full-width project rows.
-3. Lower page: 'MORE THAN A COMMIT.' biography and skill ledger; dark 'SAME PERSON. DIFFERENT LACES.' with avatar and personal topics; cream 'LET’S MAKE SOMETHING CLICK.' contact.
-4. Sneaker asset: extract original unbranded red/black/ivory high-top, angular side panels, black laces, pebbled leather, three-quarter pose, real transparent alpha; no UI, background or logos.
-5. Avatar asset: extract original friendly stylized 3D young Indian male character, black wavy hair, red jacket over black hoodie, chest-up, transparent alpha, no UI. This is an illustrative stand-in, not a photograph or claimed likeness.
-6. Fashionate cover: standalone landscape streetwear poster, red grain, cream 'FASHIONATE' and 'DRESS WITH INTENTION.', headless casual outfit cutout, original unbranded sneaker, torn newspaper texture; conceptual cover art, not an app screenshot.
+The studio has Overview, Projects, About, Contact, and full case studies for Fashionate, VaakMitra, ImmunoGraph, Living Documentation, and Smart Trolley. Each project has a verified GitHub destination. Links identify project sources without asserting sole ownership of repositories under other accounts.
 
-Exact prompts are recorded in the image generation conversation. Production filenames: sneaker.webp, avatar.webp, fashionate.webp. PNG originals remain in the image generator's output directory. No credentials or remote image-generation services are required to run the portfolio.
+The off-duty hub selects seven worlds: Storybook, Alien Signal, AI Lab, Workbench, Home Plate, The Rotation, and Courts & Cinema. Every world has its own direct read route and shared world navigation. The reader offers seven original chapters about Kalyan's interests; it does not reproduce copyrighted novel contents. The workbench's browser-only demo explicitly uses fictional sample prices. The AI Lab is a curated technical explorer and does not claim to run live inference.
 
-## Implementation decisions
+## Built-in Image Gen concepts and assets
 
-Full professional skill groups are retained from the resume, extending the condensed concept ledger. A separate comfort-food tab ensures every requested hobby has a dedicated introduction. Read-aloud is an explicit action with stop control and an unavailable-browser fallback. The owner subsequently authorized GitHub Pages deployment. A manual Pages workflow validates the build before publishing; assets and the resume respect the repository subdirectory. Vercel remains unconfigured.
+Seven complete concept screens were generated: studio overview, projects, off-duty hub, book reader, Alien Signal, Home Plate, and AI Lab. About and Contact retain the existing accepted biography/skills ledger and contact composition with the new studio chrome and colourway tokens. Case studies share the same typography, rules, and native detail structure. Workbench, Rotation, and Courts & Cinema extend the corresponding console, fashion, and full-bleed personal-scene component families.
+
+Production art was generated separately with the built-in Image Gen tool and optimized as WebP with transparency retained. Final files live in `public/images/`:
+
+| File | Production prompt brief |
+| --- | --- |
+| `university-blue.webp` | Original powder-blue/white retro basketball high-top, three-quarter floating pose, premium leather, transparent background, original paneling and no brand marks. |
+| `court-purple.webp` | Original purple/ivory suede skate low-top with padded tongue, three-quarter floating pose, transparent background, no brand marks. |
+| `volt-runner.webp` | Original lime/black futuristic mesh runner with visible air-cushion modules, floating three-quarter pose, transparent background, no existing franchise logos or characters. |
+| `panda-court.webp` | Original black/white leather low-top court shoe with geometric paneling and white cupsole, transparent background. |
+| `storybook-collage.webp` | Purple/ivory sneaker above an open book, blank romantic novels, pressed lavender petals, torn paper and an empty-bench sunset keepsake; transparent collage, no copyrighted covers. |
+| `ragi-sangati.webp` | Ragi sangati millet ball, naatu kodi country-chicken curry, steel thali and tumbler, onion and curry leaves on natural cloth; isolated warm editorial food still life. |
+| `ice-cream.webp` | Vanilla/strawberry scoops in a vintage steel dessert bowl, chocolate drizzle, wafer, spoon and ivory napkin; isolated editorial still life. |
+
+The original `sneaker.webp`, `avatar.webp`, and `fashionate.webp` remain from the initial design. The avatar is an illustrative character, not a claimed photographic likeness. Fashionate's cover is conceptual art, not a screenshot of the software. Exact generation prompts and concept artifacts are retained in the task conversation and generator output; they are not runtime dependencies.
+
+## Audio
+
+Alien Signal is a new original 118 BPM composition synthesized through Web Audio: bass, triangle-wave accents, kick and filtered noise percussion. It evokes sci-fi action-cartoon energy for the requested Ben 10-inspired music mode. It uses no official recording, sampled theme, transcribed melody, external media embed, or autoplay. Playback is opt-in with real pause and volume controls. The audio module is dynamically imported only on demand.
+
+## Intentional implementation decisions
+
+- The shared header and world navigation use the approved overview/hub structure; invented footer labels in individual generator variants were discarded.
+- Alien Signal retains a restrained dark stage and native signal ring, rather than the unrequested scenic landscape invented in one concept.
+- Whole Fashionate cover artwork is retained at 3:2 so its title and outfit are not clipped.
+- The book is a native two-page reading interface, keeping every chapter and control accessible, searchable, and responsive.
+- All personal and technical content stays grounded in the resume and user messages; no reference-site credentials, appointments, metrics, family stories, or medical results were added.
+- Hash navigation and base-aware asset URLs work on GitHub Pages, including direct links and refreshes. No Vercel deployment is configured.
+
+## Final visual and interaction review
+
+Reviewed the seven generated concepts alongside Chrome renders at 1536 × 1024, then inspected the responsive reader and checked route widths at 320, 390, 768, 1024, 1536, and 1920 pixels. Browser inspection used local Playwright because a browser inspection plugin was unavailable. Concept and rendered screenshots remain in the task's generator output and temporary review artifacts; the deployed site uses the separate production artwork above.
+
+| Comparison | Result and implementation decision |
+| --- | --- |
+| Overview hierarchy and navigation | Retained the large four-line headline, split sneaker composition, centre navigation, mode switch, and five-colourway rail. Local fonts and original copy remain selectable HTML. |
+| Projects composition | Retained the collection heading, category filters, featured Fashionate split, and ruled project rows. The full 3:2 cover makes the feature taller than the concept; every project also has an explicit GitHub action. |
+| Off-duty hub | Matched the dark purple stage, seven-world selector, preview art, and enter-world action. Selection updates the destination and scene rather than displaying inert decorative controls. |
+| Storybook | Preserved cream facing pages, dark surroundings, lavender chapter emphasis, art, chapter progress, and read-aloud control. Native pages stack vertically on phones; contents and narration remain functional. |
+| Alien Signal | Preserved lime/black, the large floating runner, signal ring, four power choices, banter, and sound bar. The generated landscape was intentionally omitted to keep the shared stage readable. |
+| Home Plate and AI Lab | Matched warm meal-editorial and cool blue console identities respectively. Meal selection changes artwork and text; project tabs change the pipeline and evidence content. |
+| Artwork proportions | Corrected inherited image sizing so transparent sneakers and the food still life retain their natural proportions. Full cover framing avoids clipping the Fashionate title. |
+| Responsive controls | Fixed the tablet hero decoration overflow, retained GitHub labels on phone project rows, and verified chapter navigation and world links fit narrow layouts. |
+| Behaviour and accessibility | All 34 desktop/mobile scenarios passed, including seven-route accessibility scans, keyboard focus, reduced motion, direct routes, source links, narration controls, fictional billing interactions, and real audio start/pause/volume. |
+
+The original synthesized soundtrack is browser-tested for playback state and controls. Device sound output and installed speech voices remain dependent on the visitor's browser and operating system.

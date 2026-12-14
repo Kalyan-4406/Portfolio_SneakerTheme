@@ -1,172 +1,258 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-test('loads meaningful content, all artwork, and a healthy console', async ({ page }) => {
+const routes = ['professional/overview', 'professional/projects', 'professional/about', 'professional/contact', 'creative/storybook', 'creative/storybook/read', 'creative/toonverse/read', 'creative/ai-lab/read', 'creative/robotics/read', 'creative/food/read', 'creative/projects/read', 'creative/courtside/read']
+const repositories = [
+  ['fashionate', 'Fashionate', 'https://github.com/Kalyan-4406/Fashionate'],
+  ['vaakmitra', 'VaakMitra', 'https://github.com/Ajey95/VaakMitra'],
+  ['immunograph', 'ImmunoGraph', 'https://github.com/Ajey95/immuno-graph'],
+  ['living-docs', 'Living Documentation', 'https://github.com/DocPulseAI/documents-generator'],
+  ['smart-trolley', 'Smart Trolley', 'https://github.com/Ajey95/TrolleyMakers'],
+]
+
+test('every primary route loads its artwork without errors or page overflow', async ({ page }) => {
+  test.setTimeout(90000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
-  page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()}: ${response.url()}`) })
-  await page.goto('./')
-  await expect(page).toHaveURL(/\/Portfolio_SneakerTheme\/$/)
-  await expect(page).toHaveTitle('Kalyan Challa — Code. Court. Culture.')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('ABOUT CODE.')
-  for (const id of ['work', 'person', 'off-duty', 'contact']) {
-    await page.locator(`#${id}`).scrollIntoViewIfNeeded()
-    await expect(page.locator(`#${id}`)).toBeVisible()
+  page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`) })
+  for (const route of routes) {
+    await page.goto(`./#/${route}`)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect.poll(() => page.locator('img').evaluateAll(images => images.every(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true)
+    await expect(page).toHaveTitle(/Kalyan Challa/)
   }
-  await expect.poll(() => page.locator('img').evaluateAll(images => images.every(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(errors).toEqual([])
 })
 
-test('hero modes change the introduction and real destinations without clipping', async ({ page }) => {
+test('five colourways change the shoe, selected control and persisted preference', async ({ page }) => {
   await page.goto('./')
-  const modes = page.getByRole('group', { name: 'Choose your side' })
-  for (const [mode, heading, cta, href] of [
-    ['Sneakerhead', 'GREAT KICKS.', 'Discover Fashionate', '#fashionate'],
-    ['Off duty', 'GREAT PEOPLE.', 'Step into my world', '#off-duty'],
-    ['Developer', 'ABOUT CODE.', 'Explore my work', '#work'],
-  ]) {
-    await modes.getByRole('button', { name: mode, exact: true }).click()
-    await expect(modes.getByRole('button', { name: mode, exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const rail = page.getByRole('group', { name: 'Sneaker colourways' })
+  for (const [name, id, file] of [['Chicago', 'chicago', 'sneaker'], ['Court Purple', 'purple', 'court-purple'], ['Volt', 'volt', 'volt-runner'], ['Panda', 'panda', 'panda-court'], ['University Blue', 'university', 'university-blue']]) {
+    await rail.getByRole('button', { name, exact: true }).click()
+    await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', id)
+    await expect(rail.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.studio-sneaker')).toHaveAttribute('src', `/Portfolio_SneakerTheme/images/${file}.webp`)
+    await expect.poll(() => page.locator('.studio-sneaker').evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
+  }
+  await rail.getByRole('button', { name: 'Court Purple', exact: true }).click()
+  await page.reload()
+  await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'purple')
+  await page.locator('.site-header').getByRole('link', { name: 'About', exact: true }).click()
+  await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', 'purple')
+})
+
+test('professional navigation uses real routes and browser history', async ({ page }) => {
+  await page.goto('./')
+  for (const [label, heading] of [['Projects', 'THE BUILD'], ['About', 'MORE THAN'], ['Contact', 'LET’S MAKE'], ['Overview', 'CODE WITH']]) {
+    await page.locator('.site-header').getByRole('link', { name: label, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/professional/${label.toLowerCase()}$`))
     await expect(page.getByRole('heading', { level: 1 })).toContainText(heading)
-    await expect(page.getByRole('link', { name: cta, exact: true })).toHaveAttribute('href', href)
-    expect(await page.getByRole('heading', { level: 1 }).locator('span').evaluateAll(spans => spans.every(span => {
-      const range = document.createRange(); range.selectNodeContents(span)
-      const rect = range.getBoundingClientRect()
-      return rect.left >= 0 && rect.right <= innerWidth
-    }))).toBe(true)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('LET’S MAKE')
+})
+
+test('project filters show the matching collection and every project has a repository', async ({ page }) => {
+  await page.goto('./#/professional/projects')
+  const filters = page.getByRole('group', { name: 'Filter projects' })
+  for (const [name, count] of [['Applied AI', 2], ['Developer tools', 1], ['Embedded', 1], ['Fashion', 0], ['All', 4]] as const) {
+    await filters.getByRole('button', { name, exact: true }).click()
+    await expect(page.locator('.build-row')).toHaveCount(count)
+    if (name === 'Fashion') await expect(page.locator('#fashionate')).toBeVisible()
+  }
+  for (const [, name, url] of repositories.slice(1)) {
+    const link = page.getByRole('link', { name: `GitHub repository for ${name}`, exact: true })
+    await expect(link).toHaveAttribute('href', url)
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   }
 })
 
-test('avatar introduces all eight sides, traps focus, and restores it on Escape', async ({ page }) => {
+test('all five case studies have substantive details and correct source links', async ({ page }) => {
+  for (const [id, name, url] of repositories) {
+    await page.goto(`./#/professional/project/${id}`)
+    await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
+    await expect(page.locator('.project-highlights li')).not.toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', url)
+    if (id === 'fashionate') { await expect(page.locator('.project-note')).toContainText('fictional demo catalog'); await expect(page.locator('.project-note')).toContainText('optional configuration') }
+  }
+  await page.getByRole('link', { name: 'All projects', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('COLLECTION.')
+})
+
+test('all seven personal worlds can be selected and entered', async ({ page }) => {
+  await page.goto('./#/creative/storybook')
+  for (const id of ['storybook', 'toonverse', 'ai-lab', 'robotics', 'food', 'projects', 'courtside']) {
+    await page.locator(`.world-selector a[href="#/creative/${id}"]`).click()
+    await expect(page.getByRole('link', { name: 'Open this world' })).toHaveAttribute('href', `#/creative/${id}/read`)
+    await expect.poll(() => page.locator('.world-preview-art img').evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
+  }
+  await page.getByRole('link', { name: 'Open this world' }).click()
+  await expect(page).toHaveURL(/creative\/courtside\/read$/)
+  await page.getByRole('link', { name: 'All worlds', exact: true }).click()
+  await expect(page.locator('.world-selector')).toBeVisible()
+})
+
+test('storybook turns chapters, opens contents, and remembers the reading position', async ({ page }) => {
+  await page.goto('./#/creative/storybook/read')
+  await expect(page.getByRole('button', { name: 'Previous chapter', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: 'Next chapter', exact: true }).click()
+  await expect(page.locator('.book-body')).toContainText('Until Love Sets Us Apart')
+  await expect(page.locator('.book-body')).toContainText('U n Me… It’s Complicated')
+  await page.getByRole('button', { name: 'Chapter contents', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Chapter contents' }).getByRole('button', { name: /DRESS WITH INTENTION/ }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('DRESS WITH INTENTION.')
+  await expect(page.getByRole('button', { name: 'Next chapter', exact: true })).toBeDisabled()
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('DRESS WITH INTENTION.')
+  await page.getByRole('button', { name: 'Go to chapter 4', exact: true }).click()
+  await expect(page.locator('.book-body')).toContainText('naatu kodi')
+})
+
+test('Alien Signal power modes and banter update visible state', async ({ page }) => {
+  await page.goto('./#/creative/toonverse/read')
+  const modes = page.getByRole('group', { name: 'Power modes' })
+  for (const name of ['Speed', 'Strength', 'Focus', 'Chill']) {
+    const button = modes.getByRole('button', { name: new RegExp(name, 'i') })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+  }
+  await expect(page.locator('.power-message')).toContainText('Ice cream')
+  const initial = await page.locator('blockquote').innerText()
+  await page.getByRole('button', { name: 'Shuffle the banter' }).click()
+  await expect(page.locator('blockquote')).not.toHaveText(initial)
+})
+
+test('original soundtrack is opt-in and real audio starts, changes volume, and stops', async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeContext = window.AudioContext
+    window.AudioContext = class extends NativeContext { constructor(options?: AudioContextOptions) { super(options); Reflect.set(window, '__portfolioAudio', this) } }
+  })
+  await page.goto('./#/creative/toonverse/read')
+  expect(await page.evaluate(() => Reflect.get(window, '__portfolioAudio'))).toBeUndefined()
+  await page.getByRole('button', { name: 'Play soundtrack', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Pause soundtrack', exact: true })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, '__portfolioAudio')?.state)).toBe('running')
+  await page.getByRole('slider', { name: /Volume/ }).fill('15')
+  await expect(page.locator('.volume-control output')).toHaveText('15%')
+  await page.getByRole('button', { name: 'Pause soundtrack', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, '__portfolioAudio')?.state)).toBe('closed')
+  await expect(page.getByRole('button', { name: 'Play soundtrack', exact: true })).toBeVisible()
+})
+
+test('AI lab switches projects, pipeline, and evidence without claiming live execution', async ({ page }) => {
+  await page.goto('./#/creative/ai-lab/read')
+  await expect(page.locator('.pipeline')).toContainText('UNSCORABLE')
+  await page.getByRole('group', { name: 'Lab project selection' }).getByRole('button', { name: /ImmunoGraph/ }).click()
+  await expect(page.locator('.pipeline')).toContainText('Typed Zod contracts')
+  await page.getByRole('group', { name: 'Lab views' }).getByRole('button', { name: 'Evidence', exact: true }).click()
+  await expect(page.locator('.evidence-list')).toContainText('SHA-256')
+  await expect(page.locator('.console-links').getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/Ajey95/immuno-graph')
+  await expect(page.locator('.lab-footnote')).toContainText('NO LIVE ASSESSMENT')
+})
+
+test('workbench demo calculates a bill and enforces checkout and reset states', async ({ page }) => {
+  await page.goto('./#/creative/robotics/read')
+  await expect(page.locator('.hardware-flow')).toContainText('STM32F401')
+  await page.getByRole('button', { name: 'Bill demo', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Scan demo item', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: 'Start session', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Sample RFID item' }).selectOption('water')
+  await page.getByRole('button', { name: 'Scan demo item', exact: true }).click()
+  await page.getByRole('button', { name: 'Scan demo item', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Sample RFID item' }).selectOption('notebook')
+  await page.getByRole('button', { name: 'Scan demo item', exact: true }).click()
+  await expect(page.locator('.billing-receipt>p>strong')).toHaveText('₹85')
+  await page.getByRole('button', { name: 'Checkout', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Checkout complete. Total ₹85.')
+  await expect(page.getByRole('button', { name: 'Scan demo item', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: 'New session', exact: true }).click()
+  await expect(page.locator('.billing-receipt>p>strong')).toHaveText('₹0')
+})
+
+test('food, fashion search, sports, and cinema expose the owner’s interests', async ({ page }) => {
+  await page.goto('./#/creative/food/read')
+  await expect(page.locator('.food-details')).toContainText('Ragi sangati + naatu kodi')
+  await page.getByRole('group', { name: 'Comfort food choices' }).getByRole('button', { name: /SOMETHING SWEET/ }).click()
+  await expect(page.locator('.food-photo img')).toHaveAttribute('src', /ice-cream.webp$/)
+  await page.goto('./#/creative/projects/read')
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('FastAPI')
+  await expect(page.locator('.build-row')).toHaveCount(2)
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('unmatched query')
+  await expect(page.locator('.empty-search')).toBeVisible()
+  await page.goto('./#/creative/courtside/read')
+  await page.getByRole('group', { name: 'Favourite sports' }).getByRole('button', { name: 'Volleyball', exact: true }).click()
+  await expect(page.locator('.court-note')).toContainText('good team')
+  await page.getByRole('button', { name: 'The big screen', exact: true }).click()
+  await expect(page.locator('.courts-layout')).toContainText('Telugu movies')
+})
+
+test('avatar retains all introductions and restores keyboard focus on close', async ({ page }) => {
   await page.goto('./')
-  const opener = page.getByRole('button', { name: 'Meet my avatar: introduction and personal modes' })
+  const opener = page.getByRole('button', { name: 'Meet my avatar', exact: true })
   await opener.click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toBeVisible()
-  for (const [label, copy] of [
-    ['Meet me', 'Amrita Vishwa Vidyapeetham'], ['The developer', 'FastAPI'], ['Style', 'Fashionate'],
-    ['Stories', 'Until Love Sets Us Apart'], ['Court', 'volleyball'], ['Cinema', 'Telugu'],
-    ['Comfort food', 'naatu kodi'], ['Good company', 'teasing'],
-  ]) {
-    await dialog.getByRole('button', { name: label, exact: true }).click()
+  for (const [name, copy] of [['Meet me', 'Amrita Vishwa'], ['The developer', 'FastAPI'], ['Style', 'Fashionate'], ['Stories', 'Until Love Sets Us Apart'], ['Court', 'volleyball'], ['Cinema', 'Telugu'], ['Comfort food', 'naatu kodi'], ['Good company', 'teasing']]) {
+    await dialog.getByRole('button', { name, exact: true }).click()
     await expect(dialog.locator('.guide-story')).toContainText(copy)
   }
-  await dialog.getByRole('button', { name: 'Next mode', exact: true }).click()
-  await expect(dialog.getByRole('heading', { name: 'HEY, I’M KALYAN.' })).toBeVisible()
-  await dialog.getByRole('button', { name: 'Close dialog' }).focus()
+  await dialog.getByRole('button', { name: 'Close dialog', exact: true }).focus()
   await page.keyboard.press('Shift+Tab')
   expect(await dialog.evaluate(element => element.contains(document.activeElement))).toBe(true)
   await page.keyboard.press('Escape')
   await expect(dialog).not.toBeVisible()
   await expect(opener).toBeFocused()
-  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe('hidden')
 })
 
-test('read-aloud is opt-in, reads the selected story, and stops on mode changes', async ({ page }) => {
+test('storybook narration reads the current chapter and stops when turning pages', async ({ page }) => {
   await page.addInitScript(() => {
-    Reflect.set(window, '__speechText', '')
-    Reflect.set(window, '__speechCancels', 0)
-    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
-      cancel: () => Reflect.set(window, '__speechCancels', Reflect.get(window, '__speechCancels') + 1),
-      speak: (utterance: SpeechSynthesisUtterance) => Reflect.set(window, '__speechText', utterance.text),
-    } })
+    Reflect.set(window, '__said', '')
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel: () => Reflect.set(window, '__cancelled', true), speak: (utterance: SpeechSynthesisUtterance) => Reflect.set(window, '__said', utterance.text) } })
   })
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Meet my avatar: introduction and personal modes' }).click()
-  const dialog = page.getByRole('dialog')
-  expect(await page.evaluate(() => Reflect.get(window, '__speechText'))).toBe('')
-  await dialog.getByRole('button', { name: 'Stories', exact: true }).click()
-  await dialog.getByRole('button', { name: 'Read aloud', exact: true }).click()
-  await expect(dialog.getByRole('button', { name: 'Stop reading', exact: true })).toBeVisible()
-  expect(await page.evaluate(() => Reflect.get(window, '__speechText'))).toContain('Until Love Sets Us Apart')
-  const cancels = await page.evaluate(() => Reflect.get(window, '__speechCancels'))
-  await dialog.getByRole('button', { name: 'Next mode', exact: true }).click()
-  await expect(dialog.getByRole('button', { name: 'Read aloud', exact: true })).toBeVisible()
-  expect(await page.evaluate(() => Reflect.get(window, '__speechCancels'))).toBeGreaterThan(cancels)
-  await dialog.getByRole('button', { name: 'Close dialog' }).click()
-  await expect(dialog).not.toBeVisible()
+  await page.goto('./#/creative/storybook/read')
+  await page.getByRole('button', { name: 'Go to chapter 2', exact: true }).click()
+  await page.getByRole('button', { name: 'Read this chapter aloud', exact: true }).click()
+  expect(await page.evaluate(() => Reflect.get(window, '__said'))).toContain('Until Love Sets Us Apart')
+  await expect(page.getByRole('button', { name: 'Stop reading', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Next chapter', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Read this chapter aloud', exact: true })).toBeVisible()
+  expect(await page.evaluate(() => Reflect.get(window, '__cancelled'))).toBe(true)
 })
 
-test('unsupported speech still exposes complete text introductions', async ({ page }) => {
-  await page.addInitScript(() => { Reflect.deleteProperty(window, 'speechSynthesis'); Reflect.deleteProperty(window, 'SpeechSynthesisUtterance') })
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Meet my avatar: introduction and personal modes' }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('button', { name: 'Read aloud' })).toBeDisabled()
-  await expect(dialog.getByRole('status')).toContainText('All introductions are available as text.')
-  await expect(dialog).toContainText('Kalyan Kumar Reddy Challa')
-})
-
-test('every project opens substantive details and Fashionate states MVP limitations', async ({ page }) => {
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Explore project', exact: true }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('heading', { name: 'Fashionate', exact: true })).toBeVisible()
-  await expect(dialog).toContainText('fictional demo catalog')
-  await expect(dialog).toContainText('optional configuration')
-  await expect(dialog.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', 'https://github.com/Kalyan-4406/Fashionate')
-  await dialog.getByRole('button', { name: 'Close dialog' }).click()
-  for (const [name, expected] of [
-    ['VaakMitra', '247 Tamil letters'], ['ImmunoGraph', '46 typed tools'],
-    ['Living Documentation', 'RabbitMQ'], ['Smart Trolley', 'STM32F401CCU6'],
-  ]) {
-    await page.getByRole('button', { name: `Explore ${name}`, exact: true }).click()
-    await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible()
-    await expect(dialog).toContainText(expected)
-    await page.keyboard.press('Escape')
-    await expect(dialog).not.toBeVisible()
-  }
-})
-
-test('personal interests expose the requested books, sports, food, movies, and friends', async ({ page }) => {
-  await page.goto('./')
-  const section = page.locator('#off-duty')
-  for (const [name, expected] of [
-    ['Stories', 'U n Me… It’s Complicated'], ['Court', 'Badminton or volleyball'],
-    ['Cinema', 'Telugu cinema'], ['Comfort food', 'Ragi sangati with naatu kodi'],
-    ['Good company', 'teasing'], ['Style', 'Sneakers'],
-  ]) {
-    await section.getByRole('button', { name, exact: true }).click()
-    await expect(section.locator('.topic-content')).toContainText(expected)
-  }
-  await section.getByRole('button', { name: 'Explore my off-duty side' }).click()
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Style', exact: true })).toHaveAttribute('aria-pressed', 'true')
-})
-
-test('resume downloads as a real PDF and contact links work', async ({ page, context }) => {
+test('resume downloads as PDF and contact clipboard and destinations work', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('./')
+  await page.goto('./#/professional/about')
   const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('link', { name: 'Download resume' }).click()
-  const download = await downloadPromise
-  expect(download.suggestedFilename()).toBe('Kalyan-Challa-Resume.pdf')
+  await page.getByRole('link', { name: 'Download resume', exact: true }).click()
+  expect((await downloadPromise).suggestedFilename()).toBe('Kalyan-Challa-Resume.pdf')
   const pdf = await page.request.get('./Kalyan-Challa-Resume.pdf')
   expect(pdf.status()).toBe(200)
   expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF')
+  await page.goto('./#/professional/contact')
   await expect(page.getByRole('link', { name: 'Say hello', exact: true })).toHaveAttribute('href', 'mailto:kalyanchalla44@gmail.com')
-  await expect(page.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/Kalyan-4406')
-  await expect(page.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', 'https://www.linkedin.com/in/kalyan-c-0b92422b8/')
-  await page.getByRole('button', { name: 'Copy email address' }).click()
-  await expect(page.getByRole('button', { name: 'Email copied' })).toBeVisible()
+  await page.getByRole('button', { name: 'Copy email address', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Email copied', exact: true })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('kalyanchalla44@gmail.com')
 })
 
-test('page and avatar pass automated accessibility checks', async ({ page }) => {
-  await page.goto('./')
-  await page.locator('#contact').scrollIntoViewIfNeeded()
-  await page.evaluate(() => document.fonts.ready)
-  const pageScan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-  expect(pageScan.violations).toEqual([])
-  await page.getByRole('button', { name: 'Meet my avatar: introduction and personal modes' }).click()
-  const avatarScan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-  expect(avatarScan.violations).toEqual([])
+test('primary experiences pass automated accessibility checks', async ({ page }) => {
+  test.setTimeout(90000)
+  for (const route of ['professional/overview', 'professional/projects', 'creative/storybook', 'creative/storybook/read', 'creative/toonverse/read', 'creative/ai-lab/read', 'creative/food/read']) {
+    await page.goto(`./#/${route}`)
+    await page.evaluate(() => document.fonts.ready)
+    const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    expect(scan.violations, route).toEqual([])
+  }
 })
 
-test('reduced motion removes decorative animation and perspective', async ({ page }) => {
+test('reduced motion and unknown routes have working fallbacks', async ({ page }) => {
   await page.goto('./')
-  expect(await page.locator('.hero-sneaker').evaluate(element => getComputedStyle(element).animationName)).toBe('none')
-  expect(await page.locator('.hero-art').evaluate(element => getComputedStyle(element).transform)).toBe('none')
+  expect(await page.locator('.studio-sneaker').evaluate(element => getComputedStyle(element).animationName)).toBe('none')
+  expect(await page.locator('.studio-shoe-stage').evaluate(element => getComputedStyle(element).transform)).toBe('none')
+  await page.goto('./#/missing-page')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('THIS PAIR WENT MISSING.')
+  await page.getByRole('link', { name: 'Back to the studio' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('CODE WITH')
 })
