@@ -1,6 +1,5 @@
 @layer polish {
-  .wordmark { font-weight:900; font-size:48px; letter-spacing:-.065em; text-shadow:1px 0 currentColor; }
-  .wordmark>span { width:10px; height:10px; margin-left:3px; }
+  .wordmark { font-weight:900; font-size:48px; letter-spacing:.035em; text-shadow:none; }
 
   /* Native court, paper and technical patterns make each colourway distinct. */
   .app-shell.is-studio {

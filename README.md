@@ -86,7 +86,7 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 | `src/audio/AlienSignal.ts` | Original synthesized music composition and audio lifecycle |
 | `src/hooks/` | Hash routes, narration, and soundtrack state |
 | `public/images/` | Optimized original WebP artwork |
-| `public/Kalyan-Challa-Resume.pdf` | Downloadable resume supplied by the owner |
+| `public/kalyan.tar.pdf` | Downloadable resume supplied by the owner |
 | `tests/portfolio.spec.ts` | Browser interaction and accessibility coverage |
 | `docs/design.md` | Design direction, content sources, art briefs, implementation decisions |
 | `docs/chapter-art-prompts.md` | Prompt set for the topic-specific friends, sports, cinema, and outfit artwork |

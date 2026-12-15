@@ -4,7 +4,7 @@ export const assets = {
   avatar: `${base}images/avatar.webp`,
   sneaker: `${base}images/sneaker.webp`,
   fashionate: `${base}images/fashionate.webp`,
-  resume: `${base}Kalyan-Challa-Resume.pdf`,
+  resume: `${base}kalyan.tar.pdf`,
   university: `${base}images/university-blue.webp`,
   purple: `${base}images/court-purple.webp`,
   volt: `${base}images/volt-runner.webp`,

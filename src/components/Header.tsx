@@ -7,7 +7,7 @@ export default function Header({ route, theme, onTheme, world, reader, playing, 
   const creative = route.startsWith('/creative')
   return <>
     <header className={`site-header page-width ${reader ? 'reader-header' : ''}`}>
-      <a className="wordmark" href="#/professional/overview" aria-label="Kalyan Kumar, home">KK.<span /></a>
+      <a className="wordmark" href="#/professional/overview" aria-label="Kalyan Kumar, home">KK</a>
       {reader ? <span className="reader-breadcrumb">OFF THE CLOCK <span>/</span> {world?.name.toUpperCase()}</span> : <nav aria-label="Main navigation">{['Overview', 'Projects', 'About', 'Contact'].map(item => <a key={item} href={`#/professional/${item.toLowerCase()}`} aria-current={route === `/professional/${item.toLowerCase()}` ? 'page' : undefined}>{item}</a>)}</nav>}
       <div className="header-tools">
         {reader ? <a className="worlds-return" href="#/creative/storybook"><Grid2X2 size={17} />All worlds</a> : <div className="mode-switch" aria-label="Portfolio mode"><a href="#/professional/overview" aria-current={!creative ? 'page' : undefined}>STUDIO</a><a href="#/creative/storybook" aria-current={creative ? 'page' : undefined}>OFF THE CLOCK</a></div>}

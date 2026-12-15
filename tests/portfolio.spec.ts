@@ -139,7 +139,7 @@ test('KK branding and distinct backgrounds work across all five studio themes', 
   for (const name of ['University Blue', 'Chicago', 'Court Purple', 'Volt', 'Panda']) {
     await page.goto('./#/professional/overview')
     await page.getByRole('group', { name: 'Sneaker colourways' }).getByRole('button', { name, exact: true }).click()
-    await expect(page.locator('.wordmark')).toHaveText('KK.')
+    await expect(page.locator('.wordmark')).toHaveText('KK')
     const patterns = new Set<string>()
     for (const route of ['projects', 'about', 'contact']) {
       await page.locator('.site-header').getByRole('link', { name: new RegExp(`^${route}$`, 'i') }).click()
@@ -293,9 +293,9 @@ test('resume downloads as PDF and contact clipboard and destinations work', asyn
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('./#/professional/about')
   const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('link', { name: 'Download resume', exact: true }).click()
-  expect((await downloadPromise).suggestedFilename()).toBe('Kalyan-Challa-Resume.pdf')
-  const pdf = await page.request.get('./Kalyan-Challa-Resume.pdf')
+  await page.getByRole('link', { name: 'Download kalyan.tar.pdf', exact: true }).click()
+  expect((await downloadPromise).suggestedFilename()).toBe('kalyan.tar.pdf')
+  const pdf = await page.request.get('./kalyan.tar.pdf')
   expect(pdf.status()).toBe(200)
   expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF')
   await page.goto('./#/professional/contact')
