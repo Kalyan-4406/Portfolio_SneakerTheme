@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { X } from 'lucide-react'
 
 export function Star({ className = '' }: { className?: string }) {
@@ -11,26 +11,11 @@ export function SectionLabel({ number, children }: { number: string; children: R
 }
 
 export function Tilt({ children, className = '' }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const frame = useRef(0)
-  useEffect(() => () => cancelAnimationFrame(frame.current), [])
-  function move(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const box = event.currentTarget.getBoundingClientRect()
-    const x = (event.clientX - box.left) / box.width - 0.5
-    const y = (event.clientY - box.top) / box.height - 0.5
-    cancelAnimationFrame(frame.current)
-    frame.current = requestAnimationFrame(() => {
-      ref.current?.style.setProperty('--tilt-x', `${-y * 9}deg`)
-      ref.current?.style.setProperty('--tilt-y', `${x * 11}deg`)
-    })
+  const [spinning, setSpinning] = useState(false)
+  function spin() {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setSpinning(true)
   }
-  function reset() {
-    cancelAnimationFrame(frame.current)
-    ref.current?.style.setProperty('--tilt-x', '0deg')
-    ref.current?.style.setProperty('--tilt-y', '0deg')
-  }
-  return <div ref={ref} className={`tilt ${className}`} onPointerMove={move} onPointerLeave={reset}>{children}</div>
+  return <div className={`tilt ${className} ${spinning ? 'is-spinning' : ''}`} onPointerEnter={event => { if (event.pointerType === 'mouse') spin() }} onPointerDown={event => { if (event.pointerType !== 'mouse') spin() }} onFocusCapture={spin} onAnimationEnd={event => { if (event.target === event.currentTarget) setSpinning(false) }}>{children}</div>
 }
 
 export function Modal({ children, titleId, onClose, className = '' }: { children: ReactNode; titleId: string; onClose: () => void; className?: string }) {

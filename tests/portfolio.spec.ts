@@ -29,7 +29,7 @@ test('every primary route loads its artwork without errors or page overflow', as
 test('five colourways change the shoe, selected control and persisted preference', async ({ page }) => {
   await page.goto('./')
   const rail = page.getByRole('group', { name: 'Sneaker colourways' })
-  for (const [name, id, file] of [['Chicago', 'chicago', 'sneaker'], ['Court Purple', 'purple', 'court-purple'], ['Volt', 'volt', 'volt-runner'], ['Panda', 'panda', 'panda-court'], ['University Blue', 'university', 'university-blue']]) {
+  for (const [name, id, file] of [['Chicago', 'chicago', 'sneaker-kk'], ['Court Purple', 'purple', 'court-purple-kk'], ['Volt', 'volt', 'volt-runner-kk'], ['Panda', 'panda', 'panda-court-kk'], ['University Blue', 'university', 'university-blue-kk']]) {
     await rail.getByRole('button', { name, exact: true }).click()
     await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', id)
     await expect(rail.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -280,6 +280,45 @@ test('AI lab switches projects, pipeline, and evidence without claiming live exe
   await expect(page.locator('.lab-footnote')).toContainText('NO LIVE ASSESSMENT')
 })
 
+test('project themes follow each project in the lab and full case study with accessible contrast', async ({ page }) => {
+  test.setTimeout(150000)
+  const backgrounds = new Set<string>()
+  for (const [id, name] of repositories) {
+    await page.goto('./#/creative/ai-lab/read')
+    await page.getByRole('group', { name: 'Lab project selection' }).getByRole('button', { name: new RegExp(name) }).click()
+    await expect(page.locator('.lab-world')).toHaveAttribute('data-project', id)
+    await expect(page.locator('.lab-world>.project-backdrop')).toBeVisible()
+    backgrounds.add(await page.locator('.lab-world').evaluate(element => getComputedStyle(element).backgroundColor))
+    const labScan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    expect(labScan.violations, `lab/${id}`).toEqual([])
+    await page.locator('.console-links').getByRole('link', { name: 'Read the full case study' }).click()
+    await expect(page.locator('.project-case-scene')).toHaveAttribute('data-project', id)
+    const caseScan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    expect(caseScan.violations, `case/${id}`).toEqual([])
+  }
+  expect(backgrounds.size).toBe(5)
+})
+
+test('sneaker and collage hover effects complete a full 360 degree spin and keep KK captions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./#/professional/overview')
+  await expect(page.locator('.studio-sneaker')).toHaveAttribute('src', /university-blue-kk.webp$/)
+  await expect(page.locator('.studio-wardrobe-caption')).toHaveText("KK's Wardrode")
+  const shoe = page.locator('.studio-shoe-stage')
+  await shoe.hover()
+  await expect(shoe).toHaveClass(/is-spinning/)
+  const frames = await shoe.evaluate(element => { const effect = element.getAnimations().find(animation => Reflect.get(animation, 'animationName') === 'artwork-360')?.effect; return effect instanceof KeyframeEffect ? effect.getKeyframes().map(frame => frame.transform) : [] })
+  expect(frames?.at(-1)).toContain('360deg')
+  await page.mouse.move(0, 0)
+  await expect(shoe).not.toHaveClass(/is-spinning/)
+  await page.goto('./#/creative/storybook')
+  const collage = page.locator('.world-preview-art')
+  await expect(collage.locator('.wardrobe-caption')).toHaveText("KK's Wardrode")
+  await collage.hover()
+  await expect(collage).toHaveClass(/is-spinning/)
+  await expect(collage).not.toHaveClass(/is-spinning/)
+})
+
 test('workbench demo calculates a bill and enforces checkout and reset states', async ({ page }) => {
   await page.goto('./#/creative/robotics/read')
   await expect(page.locator('.hardware-flow')).toContainText('STM32F401')
@@ -356,11 +395,15 @@ test('resume downloads as PDF and contact clipboard and destinations work', asyn
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('./#/professional/about')
   const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('link', { name: 'Download kalyan.tar.pdf', exact: true }).click()
-  expect((await downloadPromise).suggestedFilename()).toBe('kalyan.tar.pdf')
-  const pdf = await page.request.get('./kalyan.tar.pdf')
+  await page.getByRole('link', { name: 'kalyantar.pdf', exact: true }).click()
+  expect((await downloadPromise).suggestedFilename()).toBe('kalyantar.pdf')
+  const pdf = await page.request.get('./kalyantar.pdf')
   expect(pdf.status()).toBe(200)
   expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF')
+  const pdfSource = (await pdf.body()).toString('latin1')
+  for (const [, , url] of repositories) expect(pdfSource).toContain(url)
+  expect(pdfSource).toContain('https://kalyan-4406.github.io/Portfolio_SneakerTheme/')
+  expect(pdfSource).toContain('https://www.linkedin.com/in/kalyan-c-0b92422b8/')
   await page.goto('./#/professional/contact')
   await expect(page.getByRole('link', { name: 'Say hello', exact: true })).toHaveAttribute('href', 'mailto:kalyanchalla44@gmail.com')
   await page.getByRole('button', { name: 'Copy email address', exact: true }).click()

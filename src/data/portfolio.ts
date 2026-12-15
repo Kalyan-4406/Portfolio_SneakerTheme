@@ -72,8 +72,10 @@ export const projects: Project[] = [
 
 export const skillGroups = [
   { title: 'The languages', items: 'Python · TypeScript · JavaScript · C · SQL' },
-  { title: 'The systems', items: 'FastAPI · Flask · Node.js · React · Android · REST APIs · MCP · Zod' },
-  { title: 'The intelligence', items: 'ONNX Runtime · Speech processing · Computational docking' },
-  { title: 'The infrastructure', items: 'MongoDB · MySQL · RabbitMQ · Cloudflare R2 · Docker · GitHub Actions · pytest' },
+  { title: 'The systems', items: 'FastAPI · Flask · Node.js · REST APIs · MCP · Zod' },
+  { title: 'The interfaces', items: 'React · HTML · CSS · Tailwind CSS · Vite · Android · Web Audio API' },
+  { title: 'The intelligence', items: 'ONNX Runtime · Speech processing · Cosine-DTW · Computational docking' },
+  { title: 'The data', items: 'MongoDB · MySQL · RabbitMQ · Cloudflare R2' },
+  { title: 'The shipping', items: 'Docker · GitHub Actions · GitHub Pages · pytest · Playwright' },
   { title: 'The hardware', items: 'STM32 · Embedded C · STM32 HAL · SPI · I2C · RFID · Keil uVision' },
 ]

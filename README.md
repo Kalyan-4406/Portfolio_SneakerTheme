@@ -66,7 +66,7 @@ npm run build
 npm test
 ```
 
-On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Forty-two browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, KK branding, route backgrounds, navigation/history, project filters and repository destinations, direct entry and exit for all seven worlds, the hardcover, corner clicks and drags, page animation, real paper-turn audio and mute, closing the book, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility including Volt/Panda studio contrast, reduced motion, and unknown-route recovery.
+On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Forty-six browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, KK branding, route backgrounds, navigation/history, project filters and repository destinations, direct entry and exit for all seven worlds, the hardcover, corner clicks and drags, page animation, real paper-turn audio and mute, closing the book, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility including Volt/Panda studio contrast, reduced motion, and unknown-route recovery.
 
 Speech tests stub the speech engine to verify the requested text and lifecycle; actual voice availability, pronunciation, and audible playback depend on the browser and operating system. Clipboard requires a secure context or localhost. No external provider requests are needed by the app.
 
@@ -86,7 +86,10 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 | `src/audio/AlienSignal.ts` | Original synthesized music composition and audio lifecycle |
 | `src/hooks/` | Hash routes, narration, and soundtrack state |
 | `public/images/` | Optimized original WebP artwork |
-| `public/kalyan.tar.pdf` | Downloadable resume supplied by the owner |
+| `public/kalyantar.pdf` | Updated one-page resume with Fashionate, portfolio and project links |
+| `docs/resume.json`, `scripts/build_resume.py` | Resume source and ReportLab PDF builder |
+| `src/project-themes.css`, `src/components/ProjectBackdrop.tsx` | Full artwork spins, KK captions, and project-specific visual themes |
+| `docs/kk-art-prompts.md` | Built-in Image Gen edit prompts and branded output filenames |
 | `tests/portfolio.spec.ts` | Browser interaction and accessibility coverage |
 | `docs/design.md` | Design direction, content sources, art briefs, implementation decisions |
 | `docs/chapter-art-prompts.md` | Prompt set for the topic-specific friends, sports, cinema, and outfit artwork |
@@ -94,3 +97,7 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 The avatar is a stylized illustrative character, not a claimed photographic likeness. Fashionate artwork is a conceptual project cover, not an application screenshot. Sneakers use original unbranded paneling.
 
 The supplied reference portfolio informed the idea of exploring work and personality. This implementation has its own composition, typography, artwork, copy, and interactions; no reference-site source code or assets were copied.
+
+## Rebuild the resume
+
+Edit `docs/resume.json`, install the Python `reportlab` package, then run `python scripts/build_resume.py`. The builder writes `public/kalyantar.pdf` with native selectable text and clickable links. Education and project content are grounded in the supplied resume and Fashionate notes.

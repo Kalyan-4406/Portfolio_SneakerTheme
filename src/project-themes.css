@@ -1,0 +1,53 @@
+@layer projectThemes {
+  .app-shell main { overflow-x:clip; }
+  .tilt.is-spinning { animation:artwork-360 1.5s cubic-bezier(.35,.05,.3,1) both; }
+  @keyframes artwork-360 { from { transform:perspective(1200px) rotateY(0deg); } to { transform:perspective(1200px) rotateY(360deg); } }
+  .wardrobe-caption { text-align:center; font:700 12px/1.6 var(--mono); letter-spacing:.045em; color:var(--accent); padding:8px 0 10px; }
+  .studio-wardrobe-caption { position:absolute; left:6%; bottom:18px; z-index:2; border-bottom:2px solid var(--accent); padding-bottom:4px; }
+  .world-preview-art .wardrobe-caption { padding-top:0; }
+  .alien-art .wardrobe-caption { margin-top:-7px; }
+  .food-shoe-frame { margin:0; }
+  .food-shoe-frame .wardrobe-caption { font-size:9px; padding:3px 0; }
+  .lab-heading>.workbench-shoe-frame { width:26%; max-width:280px; flex-shrink:0; }
+  .workbench-shoe-frame>img { width:100%; max-height:190px; object-fit:contain; }
+  .book-left>.wardrobe-caption { color:#674785; font-size:9px; padding:5px 0 0; }
+
+  /* Topic-specific artwork is decorative; all reading content stays native HTML. */
+  .project-scene { --red:var(--accent); --red-ink:var(--accent-strong); --red-control:var(--accent-strong); position:relative; isolation:isolate; overflow:hidden; min-height:calc(100dvh - 180px); background-color:var(--paper); background-image:radial-gradient(ellipse at 85% 10%,var(--project-glow),transparent 65%); color:var(--ink); }
+  .project-scene>.page-width { position:relative; z-index:1; }
+  .project-backdrop { position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; color:var(--accent); opacity:.14; }
+  .project-scene[data-project=vaakmitra] { --paper:#0d2430; --ink:#eff8fb; --accent:#a9e3e8; --accent-strong:#a9e3e8; --soft:#203e49; --muted:#beced5; --project-glow:#338e8a3d; }
+  .project-scene[data-project=immunograph] { --paper:#1b1831; --ink:#f5f0fc; --accent:#d5c1fb; --accent-strong:#d5c1fb; --soft:#3b2e56; --muted:#c9bed9; --project-glow:#7553ab3d; }
+  .project-scene[data-project=living-docs] { --paper:#f4f0e5; --ink:#292922; --accent:#5b542d; --accent-strong:#514925; --soft:#e3dcc4; --muted:#686452; --project-glow:#c9bc7c42; }
+  .project-scene[data-project=smart-trolley] { --paper:#0c231b; --ink:#eef7ed; --accent:#b9e6a8; --accent-strong:#b9e6a8; --soft:#203e2d; --muted:#bed0c2; --project-glow:#4885553d; }
+  .project-scene[data-project=fashionate] { --paper:#fbede6; --ink:#38231f; --accent:#943a4c; --accent-strong:#842e40; --soft:#eed0d5; --muted:#72555b; --project-glow:#d07b9240; }
+  .lab-world.project-scene { padding-bottom:0; }
+  .lab-world .lab-layout { background:color-mix(in srgb,var(--paper) 88%,transparent); padding-top:10px; }
+  .lab-world .lab-heading { min-height:235px; }
+  .lab-world .lab-system-art { opacity:.85; }
+  .lab-world .lab-projects>button:hover { background:color-mix(in srgb,var(--soft) 65%,var(--paper)); }
+  .lab-world .lab-projects>button[aria-pressed=true] { background:var(--accent); color:var(--paper); }
+  .project-scene .world-nav { position:relative; z-index:1; }
+  .project-case-scene .project-case { margin-top:0; padding-top:35px; padding-bottom:45px; }
+  .project-case-scene .project-dialog-content { background:color-mix(in srgb,var(--paper) 93%,transparent); border:1px solid color-mix(in srgb,var(--ink) 20%,transparent); padding:32px; margin-top:18px; }
+  .project-case-scene .stack-list { color:var(--ink); }
+  .build-row[data-project=vaakmitra] { --row-colour:#3b939a; }
+  .build-row[data-project=immunograph] { --row-colour:#9464b9; }
+  .build-row[data-project=living-docs] { --row-colour:#9c8750; }
+  .build-row[data-project=smart-trolley] { --row-colour:#50905a; }
+  .build-row[data-project=fashionate] { --row-colour:#ad5570; }
+  .is-studio .build-row[data-project] { border-left:3px solid var(--row-colour); padding-left:14px; }
+  .is-studio .build-row[data-project]:hover { background:color-mix(in srgb,var(--row-colour) 13%,var(--paper)); }
+  @media(max-width:900px) { .project-case-scene .project-dialog-content { padding:25px; } }
+  @media(max-width:600px) {
+    .wardrobe-caption { font-size:10px; }
+    .studio-wardrobe-caption { left:0; bottom:83px; font-size:9px; }
+    .world-preview-art .wardrobe-caption { margin-top:-8px; }
+    .lab-world .lab-heading { min-height:0; }
+    .lab-heading>.workbench-shoe-frame { display:none; }
+    .project-backdrop { opacity:.1; }
+    .project-case-scene .project-dialog-content { padding:20px 16px; }
+    .is-studio .build-row[data-project] { padding-left:10px; }
+  }
+  @media(prefers-reduced-motion:reduce) { .tilt.is-spinning { animation:none; transform:none; } .lab-world.project-scene { transition:none; } }
+}

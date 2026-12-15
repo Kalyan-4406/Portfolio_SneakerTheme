@@ -1,0 +1,66 @@
+{
+  "name": "Kalyan Kumar Reddy Challa",
+  "email": "kalyanchalla44@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/kalyan-c-0b92422b8/",
+  "portfolio": "https://kalyan-4406.github.io/Portfolio_SneakerTheme/",
+  "github": "https://github.com/Kalyan-4406",
+  "about": "Computer Science undergraduate focused on backend systems, applied AI, developer tools, and local-first web applications. Project work spans Tamil speech practice, computational research, CI-driven documentation, embedded billing, and personal fashion discovery using Python, TypeScript, React, FastAPI, and STM32.",
+  "projects": [
+    {
+      "title": "Fashionate - Local-First Fashion Discovery & Styling",
+      "status": "In progress",
+      "github": "https://github.com/Kalyan-4406/Fashionate",
+      "bullets": [
+        "Python/FastAPI backend with an HTML, CSS, and JavaScript frontend. Clothing photos, colour detection, and style, occasion, wardrobe, and budget inputs guide three outfit suggestions with shoes and accessories.",
+        "Browser-stored style profile, wardrobe, and lookbook; catalog search and offer comparison. Current single-user MVP uses a fictional demo catalog; AI recognition, AI styling, and live shopping search are optional configurations."
+      ]
+    },
+    {
+      "title": "VaakMitra - Tamil Speech Practice",
+      "github": "https://github.com/Ajey95/VaakMitra",
+      "bullets": [
+        "Offline-first, avatar-led Tamil learning for autistic children with Android, React, and a FastAPI assessment backend. Quality checks, closed-vocabulary classification, and cosine-DTW evidence produce PASS, RETRY, or scoreless UNSCORABLE decisions.",
+        "Android review includes 247 Tamil letters, 25 words, local text-to-speech, and caregiver pacing controls. Raw audio and embeddings remain ephemeral."
+      ]
+    },
+    {
+      "title": "ImmunoGraph - Computational Epitope Research MCP Server",
+      "github": "https://github.com/Ajey95/immuno-graph",
+      "bullets": [
+        "TypeScript/Node.js MCP server with 46 Zod-typed tools for FASTA and peptide processing, immune evidence, structure analysis, docking, and exports. Provenance distinguishes live provider results, fixtures, and synthetic demonstrations.",
+        "Optional RDKit, Meeko, AutoDock Vina, and PLIP workflows; CSV, structure, pose, and ZIP exports carry byte lengths and SHA-256 hashes."
+      ]
+    },
+    {
+      "title": "CI-Integrated Living Documentation System",
+      "github": "https://github.com/DocPulseAI/documents-generator",
+      "bullets": [
+        "Compiles AST-derived impact reports into Jinja2-templated Markdown, API references, architecture documents, and Mermaid diagrams. Full and incremental runs merge changed-file reports with cumulative state and validate output consistency.",
+        "Flask API and RabbitMQ worker trigger builds, upload versioned snapshots to Cloudflare R2, and pass documentation to downstream drift validation."
+      ]
+    },
+    {
+      "title": "Smart Trolley with Automated Billing",
+      "github": "https://github.com/Ajey95/TrolleyMakers",
+      "bullets": [
+        "STM32F401CCU6 firmware reads RC522 RFID tags over SPI, matches products to a local price table, and maintains a running bill without internet access.",
+        "Start and checkout buttons control the billing state machine; a 16x2 I2C LCD and buzzer provide item, total, scan, and checkout feedback. Developed in Embedded C using STM32 HAL and Keil uVision."
+      ]
+    }
+  ],
+  "education": {
+    "institution": "Amrita Vishwa Vidyapeetham",
+    "degree": "B.Tech in Computer Science Engineering",
+    "dates": "Aug. 2023 - May 2027",
+    "location": "Ettimadai, Tamil Nadu"
+  },
+  "skills": [
+    ["Languages", "Python, TypeScript, JavaScript, C, SQL"],
+    ["Backend & APIs", "FastAPI, Flask, Node.js, REST APIs, Model Context Protocol (MCP), Zod"],
+    ["Frontend & Mobile", "React, HTML, CSS, Tailwind CSS, Vite, Android, Web Audio API"],
+    ["AI/ML & Research", "ONNX Runtime, speech processing, cosine-DTW, computational docking workflows"],
+    ["Data & Messaging", "MongoDB, MySQL, RabbitMQ, Cloudflare R2"],
+    ["Delivery & Testing", "Docker, GitHub Actions, GitHub Pages, pytest, Playwright"],
+    ["Embedded Systems", "STM32F401CCU6, Embedded C, STM32 HAL, SPI, I2C, RFID/RC522, Keil uVision"]
+  ]
+}
