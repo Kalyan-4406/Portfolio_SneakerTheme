@@ -1,3 +1,4 @@
+import ProjectOverview from './ProjectOverview'
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { assets } from '../data/assets'
@@ -25,7 +26,7 @@ export default function Work() {
 }
 export function ProjectContent({ project, full = false }: { project: Project; full?: boolean }) {
   const Heading = full ? 'h1' : 'h2'
-  return <div className="project-dialog-content"><p className="mono theme-accent">{project.number} / {project.category}{project.id === 'fashionate' ? ' / IN PROGRESS' : ''}</p><Heading id="project-dialog-title">{project.name}</Heading><p className="dialog-overview">{project.overview}</p><div className="stack-list" aria-label="Technology stack">{project.stack.map(item => <span key={item}>{item}</span>)}</div><h2 className="build-details-heading">Behind the build</h2><ul className="project-highlights">{project.highlights.map(item => <li key={item}>{item}</li>)}</ul>{project.note ? <p className="project-note">{project.note}</p> : null}{project.url ? <a className="button" href={project.url} target="_blank" rel="noopener noreferrer">View on GitHub <ArrowUpRight size={20} /></a> : <a className="text-link" href="mailto:kalyanchalla44@gmail.com">Ask me about this project <ArrowUpRight size={18} /></a>}</div>
+  return <div className="project-dialog-content"><p className="mono theme-accent">{project.number} / {project.category}{project.id === 'fashionate' ? ' / IN PROGRESS' : ''}</p><Heading id="project-dialog-title">{project.name}</Heading><ProjectOverview project={project} /><div className="stack-list" aria-label="Technology stack">{project.stack.map(item => <span key={item}>{item}</span>)}</div><h2 className="build-details-heading">Behind the build</h2><ul className="project-highlights">{project.highlights.map(item => <li key={item}>{item}</li>)}</ul>{project.note ? <p className="project-note">{project.note}</p> : null}{project.url ? <a className="button" href={project.url} target="_blank" rel="noopener noreferrer">View on GitHub <ArrowUpRight size={20} /></a> : <a className="text-link" href="mailto:kalyanchalla44@gmail.com">Ask me about this project <ArrowUpRight size={18} /></a>}</div>
 }
 export function ProjectDialog({ project, onClose }: { project: Project; onClose: () => void }) { return <Modal titleId="project-dialog-title" onClose={onClose} className="project-modal"><ProjectContent project={project} /></Modal> }
 export function CaseStudy({ project }: { project: Project }) { return <article className="project-case page-width"><a className="text-link" href="#/professional/projects"><ArrowRight className="back-arrow" size={17} />All projects</a><ProjectContent project={project} full /></article> }

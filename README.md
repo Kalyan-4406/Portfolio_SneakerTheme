@@ -82,12 +82,14 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 | `src/components/` | Header, hero, projects, biography, hobbies, avatar guide, contact, shared controls |
 | `src/styles.css`, `src/redesign.css` | Shared controls, five palettes, studio/world layouts, motion and responsive rules |
 | `src/data/worlds.ts` | Colourways, seven worlds, chapter copy, project pipelines |
+| `src/data/projectDetails.ts` | Problem, workflow, and output explanations shared by the AI Lab and case studies |
 | `src/audio/AlienSignal.ts` | Original synthesized music composition and audio lifecycle |
 | `src/hooks/` | Hash routes, narration, and soundtrack state |
 | `public/images/` | Optimized original WebP artwork |
 | `public/Kalyan-Challa-Resume.pdf` | Downloadable resume supplied by the owner |
 | `tests/portfolio.spec.ts` | Browser interaction and accessibility coverage |
 | `docs/design.md` | Design direction, content sources, art briefs, implementation decisions |
+| `docs/chapter-art-prompts.md` | Prompt set for the topic-specific friends, sports, cinema, and outfit artwork |
 
 The avatar is a stylized illustrative character, not a claimed photographic likeness. Fashionate artwork is a conceptual project cover, not an application screenshot. Sneakers use original unbranded paneling.
 

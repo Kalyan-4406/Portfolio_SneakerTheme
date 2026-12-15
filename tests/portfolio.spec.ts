@@ -75,6 +75,9 @@ test('all five case studies have substantive details and correct source links', 
     await page.goto(`./#/professional/project/${id}`)
     await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
     await expect(page.locator('.project-highlights li')).not.toHaveCount(0)
+    await expect(page.locator('.project-context')).toContainText('The problem')
+    await expect(page.locator('.project-context')).toContainText('How it works')
+    await expect(page.locator('.project-context')).toContainText('What it produces')
     await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', url)
     if (id === 'fashionate') { await expect(page.locator('.project-note')).toContainText('fictional demo catalog'); await expect(page.locator('.project-note')).toContainText('optional configuration') }
   }
@@ -109,6 +112,15 @@ test('storybook turns chapters, opens contents, and remembers the reading positi
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DRESS WITH INTENTION.')
   await page.getByRole('button', { name: 'Go to chapter 4', exact: true }).click()
   await expect(page.locator('.book-body')).toContainText('naatu kodi')
+  const chapterImages = new Set<string>()
+  for (let chapter = 1; chapter <= 7; chapter++) {
+    await page.getByRole('button', { name: `Go to chapter ${chapter}`, exact: true }).click()
+    const image = page.locator('.book-left>img')
+    await expect.poll(() => image.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true)
+    chapterImages.add((await image.getAttribute('src'))!)
+    await expect(image).toHaveAttribute('alt', /.+/)
+  }
+  expect(chapterImages.size).toBe(7)
 })
 
 test('Alien Signal power modes and banter update visible state', async ({ page }) => {
@@ -144,6 +156,15 @@ test('original soundtrack is opt-in and real audio starts, changes volume, and s
 
 test('AI lab switches projects, pipeline, and evidence without claiming live execution', async ({ page }) => {
   await page.goto('./#/creative/ai-lab/read')
+  await expect(page.getByRole('group', { name: 'Lab views' }).getByRole('button', { name: 'Overview', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  for (const [, name] of repositories) {
+    await page.getByRole('group', { name: 'Lab project selection' }).getByRole('button', { name: new RegExp(name) }).click()
+    await expect(page.locator('.project-context')).toContainText('The problem')
+    await expect(page.locator('.project-context')).toContainText('How it works')
+    await expect(page.locator('.project-context')).toContainText('What it produces')
+  }
+  await page.getByRole('group', { name: 'Lab project selection' }).getByRole('button', { name: /VaakMitra/ }).click()
+  await page.getByRole('group', { name: 'Lab views' }).getByRole('button', { name: 'Pipeline', exact: true }).click()
   await expect(page.locator('.pipeline')).toContainText('UNSCORABLE')
   await page.getByRole('group', { name: 'Lab project selection' }).getByRole('button', { name: /ImmunoGraph/ }).click()
   await expect(page.locator('.pipeline')).toContainText('Typed Zod contracts')
@@ -183,10 +204,13 @@ test('food, fashion search, sports, and cinema expose the owner’s interests', 
   await page.getByRole('searchbox', { name: 'Search projects' }).fill('unmatched query')
   await expect(page.locator('.empty-search')).toBeVisible()
   await page.goto('./#/creative/courtside/read')
+  await expect(page.locator('.courts-art img')).toHaveAttribute('src', /badminton-court.webp$/)
   await page.getByRole('group', { name: 'Favourite sports' }).getByRole('button', { name: 'Volleyball', exact: true }).click()
   await expect(page.locator('.court-note')).toContainText('good team')
+  await expect(page.locator('.courts-art img')).toHaveAttribute('src', /volleyball-court.webp$/)
   await page.getByRole('button', { name: 'The big screen', exact: true }).click()
   await expect(page.locator('.courts-layout')).toContainText('Telugu movies')
+  await expect(page.locator('.courts-art img')).toHaveAttribute('src', /cinema-night.webp$/)
 })
 
 test('avatar retains all introductions and restores keyboard focus on close', async ({ page }) => {

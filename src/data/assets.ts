@@ -12,4 +12,9 @@ export const assets = {
   storybook: `${base}images/storybook-collage.webp`,
   meal: `${base}images/ragi-sangati.webp`,
   icecream: `${base}images/ice-cream.webp`,
+  friends: `${base}images/friends-campus.webp`,
+  badminton: `${base}images/badminton-court.webp`,
+  volleyball: `${base}images/volleyball-court.webp`,
+  cinema: `${base}images/cinema-night.webp`,
+  style: `${base}images/style-rotation.webp`,
 }

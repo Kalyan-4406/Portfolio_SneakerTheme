@@ -86,3 +86,11 @@ Reviewed the seven generated concepts alongside Chrome renders at 1536 × 1024, 
 | Behaviour and accessibility | All 34 desktop/mobile scenarios passed, including seven-route accessibility scans, keyboard focus, reduced motion, direct routes, source links, narration controls, fictional billing interactions, and real audio start/pause/volume. |
 
 The original synthesized soundtrack is browser-tested for playback state and controls. Device sound output and installed speech voices remain dependent on the visitor's browser and operating system.
+
+## Chapter imagery and project context update
+
+Each story chapter now selects its own relevant artwork: the avatar, romantic reading collage, campus friends, ragi sangati meal, badminton equipment, cinema interior, or coordinated outfit. The courts scene changes between badminton, volleyball, and theatre artwork with its existing controls; the hub uses badminton imagery for Courts & Cinema. The AI Lab uses a native input/process/output graphic instead of a sneaker and opens on Overview.
+
+Five new transparent assets are saved in `public/images/`: `friends-campus.webp`, `badminton-court.webp`, `volleyball-court.webp`, `cinema-night.webp`, and `style-rotation.webp`. The built-in Image Gen prompt set is recorded in [chapter-art-prompts.md](chapter-art-prompts.md). The friends scene depicts fictional illustrative people.
+
+All five projects share expanded problem, workflow, and output sections across the AI Lab and full case studies. Descriptions extend the supplied resume and Fashionate notes without adding performance claims, clinical outcomes, or unverified deployment claims. The existing short collection summaries and source links remain available.
