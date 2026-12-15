@@ -63,7 +63,7 @@ export async function createSneaker(theme: ThemeId): Promise<SneakerModel> {
     ray.set(centre.clone().addScaledVector(outward, 8), outward.clone().negate())
     const hit = ray.intersectObject(surface, false)[0]
     if (!hit) return
-    const orientation = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), outward))
+    const orientation = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().lookAt(outward, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)))
     const geometry = new DecalGeometry(surface, hit.point, orientation, new THREE.Vector3(width, width / 2, .3))
     const decal = new THREE.Mesh(geometry, brand); decal.name = name; object.add(decal)
   }
