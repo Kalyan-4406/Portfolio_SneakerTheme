@@ -1,6 +1,6 @@
 # Kalyan Challa — Code. Court. Culture.
 
-An original sneaker-inspired portfolio built with React, TypeScript, and Vite. Red, black, ivory paper, editorial typography, layered 3D artwork, and a little personality.
+An original sneaker-inspired portfolio built with React, TypeScript, and Vite. Red, black, ivory paper, editorial typography, layered sneaker artwork, and a little personality.
 
 **Live portfolio:** https://kalyan-4406.github.io/Portfolio_SneakerTheme/
 
@@ -89,7 +89,7 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 | `public/kalyantar.pdf` | Updated one-page resume with Fashionate, portfolio and project links |
 | `docs/resume.json`, `scripts/build_resume.py` | Resume source and ReportLab PDF builder |
 | `src/project-themes.css`, `src/components/ProjectBackdrop.tsx` | KK captions and project-specific visual themes |
-| `src/three/`, `src/components/SneakerViewer.tsx`, `src/sneaker-viewer.css` | Cursor-controlled 3D sneaker animation, five shader colourways and artwork fallback |
+| `src/data/turntables.ts`, `src/components/SneakerViewer.tsx`, `src/sneaker-viewer.css` | Original sneaker artwork and cursor-controlled illustrated turntables |
 | `docs/kk-art-prompts.md` | Built-in Image Gen edit prompts and branded output filenames |
 | `tests/portfolio.spec.ts` | Browser interaction and accessibility coverage |
 | `docs/design.md` | Design direction, content sources, art briefs, implementation decisions |
@@ -107,6 +107,8 @@ Edit `docs/resume.json`, install the Python `reportlab` package, then run `pytho
 
 SantaVerse appears in Selected Work, the project collection (including the Full stack filter), the project search, the project explorer, and its own deep-linkable case study. Its Christmas village background uses original decorative SVG, and the preview is a screenshot of the deployed public gateway. The public site is https://santaverse-sigma.vercel.app; the GitHub destination is explicitly labelled private. Hosted email sign-in and real multi-user validation remain pending, as recorded in the supplied project notes. Operational IDs, environment configuration and account-management instructions from those notes are not portfolio content. The one-page resume and skill stack include the project.
 
-## Cursor-driven sneaker animation
+## Original sneaker turntables
 
-Sneakers load directly in 3D as their stage enters view. Move the cursor across a shoe to turn it through a full circle, or swipe horizontally on touch. Arrow keys turn the shoe; Home returns it to rest. There are no inspection buttons, angle presets, or separate viewing dialogs. The detailed mesh is adapted from Shopify's CC BY 4.0 sample; model source, modifications and license are in `public/licenses/sneaker-model.txt`. The compressed GLB is self-hosted; no model service or credentials are required.
+The original University Blue and Chicago high-tops, Court Purple and Panda low-tops, and Volt air runner are the default artwork again. Moving across a shoe or swiping chooses eight matching illustrated angles; left/right keys step between them and Home returns to the original. No viewing menu is required. The additional angles are AI-assisted approximations of unseen surfaces, approved by the owner, and are identified as illustrated views. No generic 3D model, WebGL renderer or model credit remains in the application.
+
+The sheets load only on interaction and keep the original artwork visible if loading fails. Production sprites and prompt provenance are recorded in `docs/sneaker-turntable-prompts.md`. SantaVerse and the updated one-page resume remain in the portfolio.

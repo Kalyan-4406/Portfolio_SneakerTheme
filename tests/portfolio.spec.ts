@@ -337,74 +337,74 @@ test('project themes follow each project in the lab and full case study with acc
   expect(backgrounds.size).toBe(6)
 })
 
-test('3D sneakers follow the cursor through a full circle without opening options', async ({ page }) => {
+test('original sneakers expose eight matching angles through pointer and keyboard without 3D models', async ({ page }) => {
   test.setTimeout(60000)
+  const models: string[] = []
+  page.on('request', request => { if (/\.glb|SneakerStage/.test(request.url())) models.push(request.url()) })
   await page.goto('./#/professional/overview')
-  const viewer = page.locator('.sneaker-viewer')
-  const host = viewer.locator('.sneaker-canvas')
-  await host.scrollIntoViewIfNeeded()
-  await expect(viewer).toHaveAttribute('data-status', 'ready')
+  const viewer = page.locator('.sneaker-viewer'), viewport = viewer.locator('.sneaker-viewport')
+  await expect(viewer).toHaveAttribute('data-frame', 'original')
+  await expect(page.locator('.studio-sneaker')).toHaveAttribute('src', /university-blue-kk-tongue.webp$/)
+  await expect(page.locator('.studio-sneaker')).toBeVisible()
   await expect(viewer.getByRole('button')).toHaveCount(0)
-  await expect(page.getByText('Inspect in 360', { exact: false })).toHaveCount(0)
-  await expect(host).toHaveAttribute('data-vertices', '13540')
-  await expect(host).toHaveAttribute('data-brand-locations', /tongue/)
+  await expect(page.locator('canvas')).toHaveCount(0)
   await expect(page.locator('.studio-wardrobe-caption')).toHaveText("KK's Wardrode")
-  const box = (await host.boundingBox())!
-  const images: Buffer[] = []
-  for (const x of [.001, .25, .5, .75, .999]) {
-    await page.mouse.move(box.x + box.width * x, box.y + box.height * .5)
-    const target = (x - .5) * Math.PI * 2
-    await expect.poll(async () => Math.abs(Number(await host.getAttribute('data-yaw')) - target)).toBeLessThan(.002)
-    images.push(await host.locator('canvas').screenshot())
+  await viewport.scrollIntoViewIfNeeded()
+  const box = (await viewport.boundingBox())!
+  const frames: Buffer[] = []
+  for (let index = 0; index < 8; index++) {
+    await page.mouse.move(box.x + box.width * (index / 8 + .001), box.y + box.height * .5)
+    await expect(viewer).toHaveAttribute('data-status', 'ready')
+    await expect(viewer).toHaveAttribute('data-frame', String(index))
+    await expect(viewer.locator('.turntable-current')).toHaveAttribute('data-angle', String(index))
+    await expect(viewer.locator('.turntable-current image')).toHaveAttribute('href', new RegExp(`university-${index < 4 ? 'a' : 'b'}.webp$`))
+    frames.push(await viewport.screenshot())
   }
-  expect(images[1].equals(images[3])).toBe(false)
-  expect(Number(await host.getAttribute('data-yaw'))).toBeGreaterThan(3.13)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.mouse.move(box.x + box.width * .5, box.y + box.height * .5)
-  await expect.poll(async () => Math.abs(Number(await host.getAttribute('data-yaw')))).toBeLessThan(.002)
-  const frames = await host.getAttribute('data-frames')
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  expect(await host.getAttribute('data-frames')).toBe(frames)
-  await host.focus()
+  expect(frames[1].equals(frames[5])).toBe(false)
+  await page.mouse.move(box.x + box.width * .999, box.y + box.height * .5)
+  await expect(viewer).toHaveAttribute('data-frame', '0')
+  await page.mouse.move(0, 0)
+  await expect(viewer).toHaveAttribute('data-frame', 'original')
+  await expect(page.locator('.studio-sneaker')).toBeVisible()
+  await viewport.focus()
   await page.keyboard.press('ArrowRight')
-  await expect.poll(async () => Number(await host.getAttribute('data-yaw'))).toBeGreaterThan(.7)
+  await expect(viewer).toHaveAttribute('data-frame', '1')
   await page.keyboard.press('Home')
-  await expect.poll(async () => Math.abs(Number(await host.getAttribute('data-yaw')))).toBeLessThan(.002)
+  await expect(viewer).toHaveAttribute('data-frame', 'original')
   for (const [name, id] of [['Chicago', 'chicago'], ['Court Purple', 'purple'], ['Volt', 'volt'], ['Panda', 'panda']]) {
     await page.getByRole('group', { name: 'Sneaker colourways' }).getByRole('button', { name, exact: true }).click()
-    await expect(host).toHaveAttribute('data-theme', id)
+    await expect(viewer).toHaveAttribute('data-colourway', id)
+    await expect(viewer).toHaveAttribute('data-frame', 'original')
+    await viewport.hover()
+    await expect(viewer).toHaveAttribute('data-status', 'ready')
     if (id === 'volt' || id === 'panda') {
-      await page.evaluate(() => Promise.all(document.querySelector('.app-shell')!.getAnimations().map(animation => animation.finished.catch(() => undefined))))
       const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-      expect(scan.violations, `cursor 3D / ${id}`).toEqual([])
+      expect(scan.violations, `illustrated turntable / ${id}`).toEqual([])
     }
   }
+  expect(models).toEqual([])
 })
 
-test('3D keeps the artwork when WebGL is unavailable', async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
-      if (args[0] === 'webgl2') return null
-      return Reflect.apply(original, this, args)
-    } as typeof original
-  })
+test('angle loading failure keeps the original sneaker visible', async ({ page }) => {
+  await page.route('**/images/turntables/*.webp', route => route.abort())
   await page.goto('./#/professional/overview')
-  await page.locator('.sneaker-canvas').scrollIntoViewIfNeeded()
+  await page.locator('.sneaker-viewport').hover()
   await expect(page.locator('.sneaker-viewer')).toHaveAttribute('data-status', 'unavailable')
-  await expect(page.getByRole('status')).toContainText('3D is unavailable')
+  await expect(page.getByRole('status')).toContainText('Original artwork shown')
   await expect(page.locator('.viewer-poster')).toBeVisible()
-  await expect(page.locator('.sneaker-viewer').getByRole('button')).toHaveCount(0)
+  await expect(page.locator('.turntable-sprite')).toHaveCount(0)
 })
 
-test('personal worlds have direct 3D shoes and no inspection dialogs', async ({ page }) => {
+test('personal worlds retain original artwork and offer matching angles without inspection dialogs', async ({ page }) => {
   for (const route of ['storybook', 'toonverse/read', 'food/read']) {
     await page.goto(`./#/creative/${route}`)
     const viewer = page.locator('.sneaker-viewer')
-    await viewer.scrollIntoViewIfNeeded()
+    await expect(viewer.locator('.viewer-poster')).toBeVisible()
+    await viewer.locator('.sneaker-viewport').hover()
     await expect(viewer).toHaveAttribute('data-status', 'ready')
+    await expect(viewer.locator('.turntable-current')).toBeVisible()
     await expect(viewer.getByRole('button')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /360.*sneaker view/ })).toHaveCount(0)
+    await expect(page.locator('canvas')).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })

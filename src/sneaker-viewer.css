@@ -1,14 +1,17 @@
 @layer sneakerViewer {
   .sneaker-viewer { position:relative; width:100%; min-width:0; color:var(--ink); }
   .sneaker-viewport { position:relative; width:100%; height:480px; }
-  .sneaker-canvas { position:absolute; inset:0; cursor:grab; outline-offset:-4px; }
-  .sneaker-canvas:active { cursor:grabbing; }
-  .sneaker-canvas canvas { width:100%; height:100%; display:block; touch-action:pan-y; }
+  .sneaker-viewport { cursor:grab; outline-offset:-4px; touch-action:pan-y; }
+  .sneaker-viewport:active { cursor:grabbing; }
   .viewer-poster { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; animation:none; transform:none; filter:none; pointer-events:none; }
-  .sneaker-viewer[data-status=ready] .viewer-poster { visibility:hidden; }
+  .viewer-poster[data-hidden=true] { visibility:hidden; }
+  .turntable-sprite { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; }
+  .turntable-current { opacity:1; animation:angle-enter .1s ease-out both; }
+  .turntable-previous { opacity:0; animation:angle-leave .1s ease-out both; }
+  @keyframes angle-enter { from { opacity:0; } to { opacity:1; } }
+  @keyframes angle-leave { from { opacity:1; } to { opacity:0; } }
   .viewer-status { position:absolute; bottom:12px; left:5%; right:5%; text-align:center; font:11px/1.6 var(--mono); padding:8px; background:var(--paper); }
-  .sneaker-credit { position:relative; display:block; text-align:center; font:8px/1.7 var(--mono); color:var(--muted); width:fit-content; margin:0 auto; text-underline-offset:3px; }
-  .sneaker-credit:hover { text-decoration:underline; }
+  .turntable-note { text-align:center; font:9px/1.7 var(--mono); color:var(--muted); margin:0; }
   .studio-hero-visual { min-height:650px; }
   .studio-shoe-stage { height:auto; min-height:0; padding-bottom:130px; }
   .studio-art-caption { z-index:1; pointer-events:none; }
@@ -25,9 +28,10 @@
   .alien-art .sneaker-viewport { height:370px; }
   .alien-art .alien-shoe { position:absolute; inset:0; width:100%; height:100%; max-height:none; margin:0; animation:none; }
   .sneaker-viewer.is-compact .sneaker-viewport { height:150px; }
-  .is-compact .sneaker-credit { font-size:7px; }
+  .is-compact .turntable-note { font-size:8px; }
   .signal-ring { pointer-events:none; }
   .tilt { transform:none; }
+  @media(prefers-reduced-motion:reduce) { .turntable-current,.turntable-previous { animation:none; } }
   @media(max-width:1100px) {
     .studio-hero-visual { min-height:590px; }
     .sneaker-viewport { height:410px; }
