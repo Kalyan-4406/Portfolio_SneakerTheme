@@ -1,0 +1,59 @@
+@layer sneakerViewer {
+  .sneaker-viewer { position:relative; width:100%; min-width:0; color:var(--ink); }
+  .sneaker-viewport { position:relative; width:100%; height:440px; }
+  .sneaker-canvas { position:absolute; inset:0; cursor:grab; outline-offset:-4px; }
+  .sneaker-canvas:active { cursor:grabbing; }
+  .sneaker-canvas canvas { width:100%; height:100%; display:block; touch-action:none; }
+  .viewer-poster { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; animation:none; transform:none; filter:none; pointer-events:none; }
+  .sneaker-viewer[data-status=ready] .viewer-poster { visibility:hidden; }
+  .sneaker-viewer[data-status=artwork] .sneaker-canvas { pointer-events:none; }
+  .viewer-invite { position:relative; display:flex; align-items:center; justify-content:center; gap:12px 22px; flex-wrap:wrap; padding:10px 0; }
+  .viewer-invite>span,.viewer-return { font:9px/1.5 var(--mono); }
+  .viewer-invite .text-link { font-size:12px; }
+  .viewer-return { position:relative; display:flex; justify-content:center; flex-wrap:wrap; gap:6px 16px; margin-top:7px; opacity:.8; }
+  .viewer-return .text-link { font-size:10px; }
+  .sneaker-inspect { margin:4px auto; font-size:10px; display:flex; }
+  .sneaker-inspect-modal { width:min(850px,95vw); background:var(--paper); color:var(--ink); padding:30px; }
+  .sneaker-inspect-modal h2 { font:900 35px/1 var(--display); }
+  .viewer-status { position:absolute; bottom:12px; left:5%; right:5%; text-align:center; font:11px/1.6 var(--mono); padding:8px; background:var(--paper); }
+  .sneaker-view-controls { position:relative; display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
+  .sneaker-view-controls button { border:1px solid color-mix(in srgb,var(--ink) 30%,transparent); background:color-mix(in srgb,var(--paper) 90%,transparent); color:var(--ink); padding:9px 11px; font:11px/1.4 var(--mono); cursor:pointer; }
+  .sneaker-view-controls button[aria-pressed=true] { background:var(--accent); color:var(--paper); border-color:var(--accent); }
+  .sneaker-view-controls button:hover:not(:disabled) { border-color:var(--accent); }
+  .sneaker-view-controls button:disabled,.sneaker-view-footer button:disabled { opacity:.45; cursor:default; }
+  .sneaker-view-footer { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:3px 14px; margin-top:8px; font:9px/1.6 var(--mono); }
+  .sneaker-view-footer>div { display:flex; gap:2px; }
+  .sneaker-view-footer .icon-button { width:30px; height:30px; padding:6px; }
+  .studio-hero-visual { min-height:690px; }
+  .studio-shoe-stage { height:auto; min-height:0; padding-bottom:140px; }
+  .studio-art-caption { z-index:1; pointer-events:none; }
+  .studio-avatar-ticket { bottom:5px; width:270px; min-height:125px; }
+  .studio-avatar-ticket strong { font-size:29px; }
+  .studio-wardrobe-caption { bottom:45px; left:0; }
+  .studio-sneaker { inset:0; width:100%; max-width:100%; animation:none; }
+  .world-preview-art:has(.sneaker-viewer) { min-height:0; height:auto; }
+  .world-preview-art .sneaker-viewport { height:400px; }
+  .world-preview-art>img { animation:none; }
+  .alien-art .sneaker-viewer { position:relative; z-index:1; }
+  .alien-art>.tilt { position:relative; height:auto; min-height:0; }
+  .alien-art .sneaker-viewport { height:370px; }
+  .alien-art .alien-shoe { position:absolute; inset:0; width:100%; height:100%; max-height:none; margin:0; animation:none; }
+  .signal-ring { pointer-events:none; }
+  .tilt { transform:none; }
+  @media(max-width:1100px) {
+    .studio-hero-visual { min-height:620px; }
+    .sneaker-viewport { height:380px; }
+    .studio-wardrobe-caption { bottom:135px; left:0; right:0; border:0; }
+    .studio-avatar-ticket { right:0; width:250px; }
+  }
+  @media(max-width:700px) {
+    .studio-hero-visual { min-height:570px; margin-top:10px; }
+    .studio-shoe-stage { height:auto; min-height:0; padding-bottom:160px; }
+    .sneaker-viewport,.world-preview-art .sneaker-viewport { height:300px; }
+    .sneaker-view-controls { gap:4px; }
+    .sneaker-view-controls button { padding:8px; font-size:10px; }
+    .studio-art-caption { top:5px; left:0; font-size:9px; }
+    .studio-wardrobe-caption { bottom:135px; }
+    .studio-avatar-ticket { bottom:0; width:230px; }
+  }
+}

@@ -29,7 +29,7 @@ test('every primary route loads its artwork without errors or page overflow', as
 test('five colourways change the shoe, selected control and persisted preference', async ({ page }) => {
   await page.goto('./')
   const rail = page.getByRole('group', { name: 'Sneaker colourways' })
-  for (const [name, id, file] of [['Chicago', 'chicago', 'sneaker-kk'], ['Court Purple', 'purple', 'court-purple-kk'], ['Volt', 'volt', 'volt-runner-kk'], ['Panda', 'panda', 'panda-court-kk'], ['University Blue', 'university', 'university-blue-kk']]) {
+  for (const [name, id, file] of [['Chicago', 'chicago', 'sneaker-kk-tongue'], ['Court Purple', 'purple', 'court-purple-kk-tongue'], ['Volt', 'volt', 'volt-runner-kk'], ['Panda', 'panda', 'panda-court-kk-tongue'], ['University Blue', 'university', 'university-blue-kk-tongue']]) {
     await rail.getByRole('button', { name, exact: true }).click()
     await expect(page.locator('.app-shell')).toHaveAttribute('data-theme', id)
     await expect(rail.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -299,24 +299,93 @@ test('project themes follow each project in the lab and full case study with acc
   expect(backgrounds.size).toBe(5)
 })
 
-test('sneaker and collage hover effects complete a full 360 degree spin and keep KK captions', async ({ page }) => {
+test('true 3D sneakers expose every angle and respond to drag and keyboard without auto rotation', async ({ page }) => {
+  test.setTimeout(60000)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('./#/professional/overview')
-  await expect(page.locator('.studio-sneaker')).toHaveAttribute('src', /university-blue-kk.webp$/)
+  await expect(page.locator('.studio-sneaker')).toHaveAttribute('src', /university-blue-kk-tongue.webp$/)
   await expect(page.locator('.studio-wardrobe-caption')).toHaveText("KK's Wardrode")
-  const shoe = page.locator('.studio-shoe-stage')
-  await shoe.hover()
-  await expect(shoe).toHaveClass(/is-spinning/)
-  const frames = await shoe.evaluate(element => { const effect = element.getAnimations().find(animation => Reflect.get(animation, 'animationName') === 'artwork-360')?.effect; return effect instanceof KeyframeEffect ? effect.getKeyframes().map(frame => frame.transform) : [] })
-  expect(frames?.at(-1)).toContain('360deg')
-  await page.mouse.move(0, 0)
-  await expect(shoe).not.toHaveClass(/is-spinning/)
-  await page.goto('./#/creative/storybook')
-  const collage = page.locator('.world-preview-art')
-  await expect(collage.locator('.wardrobe-caption')).toHaveText("KK's Wardrode")
-  await collage.hover()
-  await expect(collage).toHaveClass(/is-spinning/)
-  await expect(collage).not.toHaveClass(/is-spinning/)
+  const viewer = page.locator('.sneaker-viewer')
+  await expect(viewer.locator('canvas')).toHaveCount(0)
+  await viewer.getByRole('button', { name: 'Inspect in 360°', exact: true }).click()
+  await expect(viewer).toHaveAttribute('data-status', 'ready')
+  const host = viewer.locator('.sneaker-canvas')
+  expect(Number(await host.getAttribute('data-mesh-count'))).toBeGreaterThan(90)
+  await expect(host).toHaveAttribute('data-brand-locations', 'outer-side inner-side tongue heel')
+  const initial = await host.locator('canvas').screenshot()
+  for (const name of ['Side', 'Front', 'Heel', 'Top', 'Sole']) {
+    await viewer.getByRole('button', { name, exact: true }).click()
+    await expect(host).toHaveAttribute('data-view', name.toLowerCase())
+    expect((await host.locator('canvas').screenshot()).equals(initial)).toBe(false)
+    if (name === 'Top') expect(Number(await host.getAttribute('data-polar'))).toBeLessThan(.1)
+    if (name === 'Sole') expect(Number(await host.getAttribute('data-polar'))).toBeGreaterThan(3)
+  }
+  await viewer.getByRole('button', { name: 'Overview', exact: true }).click()
+  const before = await host.getAttribute('data-azimuth')
+  const box = (await host.boundingBox())!
+  await page.mouse.move(box.x + box.width * .45, box.y + box.height * .5)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * .75, box.y + box.height * .6, { steps: 8 })
+  await page.mouse.up()
+  await expect(host).toHaveAttribute('data-view', 'custom')
+  expect(await host.getAttribute('data-azimuth')).not.toBe(before)
+  await host.focus()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowRight')
+  expect(await host.getAttribute('data-azimuth')).not.toBe(before)
+  const distance = Number(await host.getAttribute('data-distance'))
+  await viewer.getByRole('button', { name: 'Zoom in on sneaker', exact: true }).click()
+  expect(Number(await host.getAttribute('data-distance'))).toBeLessThan(distance)
+  const rail = page.getByRole('group', { name: 'Sneaker colourways' })
+  for (const [name, id] of [['Chicago', 'chicago'], ['Court Purple', 'purple'], ['Volt', 'volt'], ['Panda', 'panda']]) {
+    await rail.getByRole('button', { name, exact: true }).click()
+    await expect(host).toHaveAttribute('data-theme', id)
+    if (id === 'volt' || id === 'panda') {
+      await page.evaluate(() => Promise.all(document.querySelector('.app-shell')!.getAnimations().map(animation => animation.finished.catch(() => undefined))))
+      const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+      expect(scan.violations, `active 3D / ${id}`).toEqual([])
+    }
+  }
+  await viewer.getByRole('button', { name: 'Reset 3D sneaker view', exact: true }).click()
+  const frames = await host.getAttribute('data-frames')
+  await host.hover()
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(await host.getAttribute('data-frames')).toBe(frames)
+  await viewer.getByRole('button', { name: 'Back to artwork', exact: true }).click()
+  await expect(viewer.locator('canvas')).toHaveCount(0)
+  await expect(viewer.locator('.viewer-poster')).toBeVisible()
+})
+
+test('3D keeps the artwork when WebGL is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
+      if (args[0] === 'webgl2') return null
+      return Reflect.apply(original, this, args)
+    } as typeof original
+  })
+  await page.goto('./#/professional/overview')
+  await page.getByRole('button', { name: 'Inspect in 360°', exact: true }).click()
+  await expect(page.locator('.sneaker-viewer')).toHaveAttribute('data-status', 'unavailable')
+  await expect(page.getByRole('status')).toContainText('3D is unavailable')
+  await expect(page.locator('.viewer-poster')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Sole', exact: true })).toBeDisabled()
+})
+
+test('storybook sneaker inspection restores reading focus after a 3D dialog', async ({ page }) => {
+  await page.goto('./#/creative/storybook/read')
+  await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
+  await page.getByRole('button', { name: 'Go to chapter 2', exact: true }).click()
+  const opener = page.getByRole('button', { name: '360° sneaker view', exact: true })
+  await opener.click()
+  const dialog = page.getByRole('dialog', { name: 'KK ORIGINALS', exact: true })
+  await expect(dialog.locator('.sneaker-viewer')).toHaveAttribute('data-status', 'ready')
+  await dialog.getByRole('button', { name: 'Heel', exact: true }).click()
+  await expect(dialog.locator('.sneaker-canvas')).toHaveAttribute('data-view', 'heel')
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeVisible()
+  await expect(opener).toBeFocused()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('ONE MORE CHAPTER')
 })
 
 test('workbench demo calculates a bill and enforces checkout and reset states', async ({ page }) => {

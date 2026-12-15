@@ -20,3 +20,9 @@ Change only the sneaker branding. Exact brand lettering: **KK**, two bold capita
 | `style-rotation-kk.webp` | the two purple and ivory low-top sneakers in the outfit flat-lay | a small but clearly readable purple KK monogram stitched onto each sneaker's visible ivory side panel |
 
 “KK's Wardrode” is selectable HTML beneath the relevant artwork, matching the owner's requested wording. It is separate from the edited branding on the shoes.
+
+## Tongue branding
+
+Four follow-up Image Gen edits add KK to the upper tongue above the laces, retaining the side mark, exact pose, colourway, materials and alpha transparency. The outputs are `university-blue-kk-tongue.webp`, `sneaker-kk-tongue.webp`, `court-purple-kk-tongue.webp`, and `panda-court-kk-tongue.webp`. The existing Volt artwork already has KK on the tongue.
+
+Prompt: Edit only the shoe tongue branding in this existing KK-branded sneaker image. Put a clear, bold, capital "KK" monogram centered on the upper tongue panel above the laces, precisely where a premium shoe tongue label belongs. Use the existing colourway accent for the lettering and a subtle stitched rectangular patch edge if needed. Keep the existing side-panel KK logo, the exact shoe shape and pose, original colourway, materials, stitching, composition, aspect ratio and transparent background completely unchanged. Do not add any other words or graphics. Preserve genuine alpha transparency.

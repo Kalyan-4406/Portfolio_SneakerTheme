@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { X } from 'lucide-react'
 
@@ -11,11 +11,7 @@ export function SectionLabel({ number, children }: { number: string; children: R
 }
 
 export function Tilt({ children, className = '' }: { children: ReactNode; className?: string }) {
-  const [spinning, setSpinning] = useState(false)
-  function spin() {
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setSpinning(true)
-  }
-  return <div className={`tilt ${className} ${spinning ? 'is-spinning' : ''}`} onPointerEnter={event => { if (event.pointerType === 'mouse') spin() }} onPointerDown={event => { if (event.pointerType !== 'mouse') spin() }} onFocusCapture={spin} onAnimationEnd={event => { if (event.target === event.currentTarget) setSpinning(false) }}>{children}</div>
+  return <div className={`tilt ${className}`}>{children}</div>
 }
 
 export function Modal({ children, titleId, onClose, className = '' }: { children: ReactNode; titleId: string; onClose: () => void; className?: string }) {

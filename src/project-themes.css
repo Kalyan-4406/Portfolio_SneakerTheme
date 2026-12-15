@@ -1,7 +1,5 @@
 @layer projectThemes {
   .app-shell main { overflow-x:clip; }
-  .tilt.is-spinning { animation:artwork-360 1.5s cubic-bezier(.35,.05,.3,1) both; }
-  @keyframes artwork-360 { from { transform:perspective(1200px) rotateY(0deg); } to { transform:perspective(1200px) rotateY(360deg); } }
   .wardrobe-caption { text-align:center; font:700 12px/1.6 var(--mono); letter-spacing:.045em; color:var(--accent); padding:8px 0 10px; }
   .studio-wardrobe-caption { position:absolute; left:6%; bottom:18px; z-index:2; border-bottom:2px solid var(--accent); padding-bottom:4px; }
   .world-preview-art .wardrobe-caption { padding-top:0; }

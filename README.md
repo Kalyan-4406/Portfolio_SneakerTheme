@@ -88,7 +88,8 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 | `public/images/` | Optimized original WebP artwork |
 | `public/kalyantar.pdf` | Updated one-page resume with Fashionate, portfolio and project links |
 | `docs/resume.json`, `scripts/build_resume.py` | Resume source and ReportLab PDF builder |
-| `src/project-themes.css`, `src/components/ProjectBackdrop.tsx` | Full artwork spins, KK captions, and project-specific visual themes |
+| `src/project-themes.css`, `src/components/ProjectBackdrop.tsx` | KK captions and project-specific visual themes |
+| `src/three/`, `src/components/SneakerViewer.tsx`, `src/sneaker-viewer.css` | Original interactive 3D sneakers, orbit/zoom, view presets and artwork fallback |
 | `docs/kk-art-prompts.md` | Built-in Image Gen edit prompts and branded output filenames |
 | `tests/portfolio.spec.ts` | Browser interaction and accessibility coverage |
 | `docs/design.md` | Design direction, content sources, art briefs, implementation decisions |
