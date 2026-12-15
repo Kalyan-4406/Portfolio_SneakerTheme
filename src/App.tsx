@@ -55,7 +55,7 @@ export default function App() {
     document.title = `${creative ? world.name : route.includes('/project/') ? [fashionate, ...projects].find(item => item.id === route.split('/')[3])?.name ?? 'Project' : route.split('/')[2]?.replace(/^./, value => value.toUpperCase()) ?? 'Overview'} — Kalyan Challa`
   }, [route, creative, world.name])
   function chooseTheme(id: ThemeId) { setTheme(id); try { localStorage.setItem('kc-colourway-v1', id) } catch { /* Browser storage is optional. */ } }
-  return <div id="top" className={`app-shell ${creative ? 'is-creative' : 'is-studio'} ${creative && !reader ? 'is-hub' : ''} ${reader ? 'is-reader' : ''}`} data-theme={currentTheme}>
+  return <div id="top" className={`app-shell ${creative ? 'is-creative' : 'is-studio'} ${creative && !reader ? 'is-hub' : ''} ${reader ? 'is-reader' : ''}`} data-theme={currentTheme} data-page={route.startsWith('/professional/project/') ? 'project' : route.split('/')[2]}>
     <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
     <Header route={route} theme={theme} onTheme={chooseTheme} world={world} reader={reader} playing={sound.playing} soundOpen={soundOpen} onSound={() => setSoundOpen(!soundOpen)} />
     {soundOpen ? <div className="sound-popover page-width"><Soundtrack sound={sound} compact onClose={() => setSoundOpen(false)} /></div> : null}

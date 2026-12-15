@@ -30,7 +30,7 @@ The production output is `dist/`. Preview runs at http://127.0.0.1:4317/Portfoli
 The portfolio uses hash routes, so every page can be linked directly and refreshed on GitHub Pages.
 
 - **Studio:** Overview, Projects, About, Contact, and five full project case studies.
-- **The rotation:** University Blue, Chicago, Court Purple, Volt, and Panda. Each colourway changes the palette and original sneaker artwork; the selected studio colourway persists locally.
+- **The rotation:** University Blue court grids, Chicago speed stripes, Court Purple glow and halftone, dark neon Volt, and monochrome Panda checks. Each colourway changes the full studio palette and sneaker stage; the selected colourway persists locally. Projects, About, and Contact have distinct background treatments.
 - **The Storybook:** seven original personal chapters, contents, progress controls, saved reading position, and optional browser narration.
 - **Alien Signal:** four playful power modes, changing banter, and an original sci-fi soundtrack.
 - **The AI Lab:** project selection with overview, pipeline, and evidence views. This is a curated project explorer, not live model inference.
@@ -66,7 +66,7 @@ npm run build
 npm test
 ```
 
-On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Thirty-four browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, navigation/history, project filters and repository destinations, seven worlds, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility, reduced motion, and unknown-route recovery.
+On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Thirty-eight browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, KK branding, route backgrounds, navigation/history, project filters and repository destinations, direct entry and exit for all seven worlds, the final chapter exit, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility including Volt/Panda studio contrast, reduced motion, and unknown-route recovery.
 
 Speech tests stub the speech engine to verify the requested text and lifecycle; actual voice availability, pronunciation, and audible playback depend on the browser and operating system. Clipboard requires a secure context or localhost. No external provider requests are needed by the app.
 
@@ -80,7 +80,7 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 | --- | --- |
 | `src/data/portfolio.ts` | Identity, links, avatar stories, project details, skills |
 | `src/components/` | Header, hero, projects, biography, hobbies, avatar guide, contact, shared controls |
-| `src/styles.css`, `src/redesign.css` | Shared controls, five palettes, studio/world layouts, motion and responsive rules |
+| `src/styles.css`, `src/redesign.css`, `src/polish.css` | Shared controls, five palettes, studio/world layouts, page backgrounds, motion and responsive rules |
 | `src/data/worlds.ts` | Colourways, seven worlds, chapter copy, project pipelines |
 | `src/data/projectDetails.ts` | Problem, workflow, and output explanations shared by the AI Lab and case studies |
 | `src/audio/AlienSignal.ts` | Original synthesized music composition and audio lifecycle |

@@ -85,13 +85,21 @@ test('all five case studies have substantive details and correct source links', 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('COLLECTION.')
 })
 
-test('all seven personal worlds can be selected and entered', async ({ page }) => {
+test('all seven hub options open directly and every world exits to Off the Clock', async ({ page }) => {
   await page.goto('./#/creative/storybook')
   for (const id of ['storybook', 'toonverse', 'ai-lab', 'robotics', 'food', 'projects', 'courtside']) {
-    await page.locator(`.world-selector a[href="#/creative/${id}"]`).click()
+    const option = page.locator(`.world-selector a[href="#/creative/${id}/read"]`)
+    await option.focus()
     await expect(page.getByRole('link', { name: 'Open this world' })).toHaveAttribute('href', `#/creative/${id}/read`)
     await expect.poll(() => page.locator('.world-preview-art img').evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
+    await option.click()
+    await expect(page).toHaveURL(new RegExp(`/creative/${id}/read$`))
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.getByRole('link', { name: 'Exit to Off the Clock', exact: true }).click()
+    await expect(page).toHaveURL(/creative\/storybook$/)
+    await expect(page.locator('.world-selector')).toBeVisible()
   }
+  await page.locator('.world-selector a[href="#/creative/courtside/read"]').focus()
   await page.getByRole('link', { name: 'Open this world' }).click()
   await expect(page).toHaveURL(/creative\/courtside\/read$/)
   await page.getByRole('link', { name: 'All worlds', exact: true }).click()
@@ -107,7 +115,8 @@ test('storybook turns chapters, opens contents, and remembers the reading positi
   await page.getByRole('button', { name: 'Chapter contents', exact: true }).click()
   await page.getByRole('navigation', { name: 'Chapter contents' }).getByRole('button', { name: /DRESS WITH INTENTION/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DRESS WITH INTENTION.')
-  await expect(page.getByRole('button', { name: 'Next chapter', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Next chapter', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Exit storybook', exact: true })).toHaveAttribute('href', '#/creative/storybook')
   await page.reload()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DRESS WITH INTENTION.')
   await page.getByRole('button', { name: 'Go to chapter 4', exact: true }).click()
@@ -121,6 +130,41 @@ test('storybook turns chapters, opens contents, and remembers the reading positi
     await expect(image).toHaveAttribute('alt', /.+/)
   }
   expect(chapterImages.size).toBe(7)
+  await page.getByRole('link', { name: 'Exit storybook', exact: true }).click()
+  await expect(page.locator('.world-selector')).toBeVisible()
+})
+
+test('KK branding and distinct backgrounds work across all five studio themes', async ({ page }) => {
+  test.setTimeout(90000)
+  for (const name of ['University Blue', 'Chicago', 'Court Purple', 'Volt', 'Panda']) {
+    await page.goto('./#/professional/overview')
+    await page.getByRole('group', { name: 'Sneaker colourways' }).getByRole('button', { name, exact: true }).click()
+    await expect(page.locator('.wordmark')).toHaveText('KK.')
+    const patterns = new Set<string>()
+    for (const route of ['projects', 'about', 'contact']) {
+      await page.locator('.site-header').getByRole('link', { name: new RegExp(`^${route}$`, 'i') }).click()
+      await expect(page.locator('.app-shell')).toHaveAttribute('data-page', route)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}/${route}`).toBe(true)
+      const background = await page.locator('.app-shell').evaluate(element => getComputedStyle(element).backgroundImage)
+      expect(background).not.toBe('none')
+      patterns.add(background)
+    }
+    expect(patterns.size).toBe(3)
+  }
+})
+
+test('Volt and Panda retain accessible contrast on the customized studio pages', async ({ page }) => {
+  test.setTimeout(120000)
+  for (const theme of ['Volt', 'Panda']) {
+    await page.goto('./#/professional/overview')
+    await page.getByRole('group', { name: 'Sneaker colourways' }).getByRole('button', { name: theme, exact: true }).click()
+    for (const route of ['projects', 'about', 'contact']) {
+      await page.goto(`./#/professional/${route}`)
+      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+      expect(result.violations, `${theme}/${route}`).toEqual([])
+    }
+  }
 })
 
 test('Alien Signal power modes and banter update visible state', async ({ page }) => {

@@ -94,3 +94,11 @@ Each story chapter now selects its own relevant artwork: the avatar, romantic re
 Five new transparent assets are saved in `public/images/`: `friends-campus.webp`, `badminton-court.webp`, `volleyball-court.webp`, `cinema-night.webp`, and `style-rotation.webp`. The built-in Image Gen prompt set is recorded in [chapter-art-prompts.md](chapter-art-prompts.md). The friends scene depicts fictional illustrative people.
 
 All five projects share expanded problem, workflow, and output sections across the AI Lab and full case studies. Descriptions extend the supplied resume and Fashionate notes without adding performance claims, clinical outcomes, or unverified deployment claims. The existing short collection summaries and source links remain available.
+
+## Direct navigation, KK identity, and colourway refinement
+
+The header and vector favicon now use bold KK initials. Local reading/theme storage retains its previous keys so existing visitor preferences survive the branding change.
+
+Every hub option links directly to its read route. Pointer hover or keyboard focus previews the artwork; the existing preview action remains available. All reader headers and the shared exit at the end of each world return to the canonical Off the Clock hub. Chapter seven replaces its disabled next control with a working Exit storybook link, which stops active narration.
+
+Native CSS patterns distinguish the five studio colourways: University Blue court grids, Chicago diagonal stripes, Court Purple atmospheric halftone, dark Volt technical grids with lime accents, and Panda monochrome checks. Projects uses a collection/blueprint composition; About adds ruled-paper surroundings and an inset skills ledger; Contact uses halftone dots and a court-arc panel. These patterns are decorative, request no additional images, and follow the selected theme. Narrow layouts and reduced-motion preferences retain the same controls.
