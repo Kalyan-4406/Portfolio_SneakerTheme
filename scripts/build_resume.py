@@ -57,7 +57,9 @@ for project in DATA["projects"]:
     title = escape(project["title"])
     if project.get("status"):
         title += f' <font name="Helvetica-Oblique" size="8.5">({escape(project["status"])})</font>'
-    heading = Table([[Paragraph(title, styles["title"]), Paragraph(link("GitHub", project["github"]), styles["repo"])]], colWidths=[WIDTH - 42, 42])
+    destinations = ([link("Live", project["live"])] if project.get("live") else []) + [link("GitHub (private)" if project.get("source_private") else "GitHub", project["github"])]
+    link_width = 120 if project.get("live") else 42
+    heading = Table([[Paragraph(title, styles["title"]), Paragraph(" | ".join(destinations), styles["repo"])]], colWidths=[WIDTH - link_width, link_width])
     heading.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0), ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 3), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
     bullets = [Paragraph(escape(text), styles["bullet"], bulletText="-") for text in project["bullets"]]
     story += [KeepTogether([heading, *bullets]), Spacer(1, 3)]

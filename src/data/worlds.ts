@@ -30,6 +30,7 @@ export const chapters = [
 ]
 
 export const pipelines: Record<string, string[]> = {
+  santaverse: ['Approved members & rules', 'Automatic / manual pairing', 'Atomic draw validation', 'Private gifts & celebration'],
   vaakmitra: ['Audio sample', 'Quality checks', 'Bounded assessment', 'PASS / RETRY / UNSCORABLE'],
   immunograph: ['Research inputs', 'Typed Zod contracts', 'Configured tools', 'Provenance & exports'],
   'living-docs': ['AST impact report', 'Jinja2 compiler', 'RabbitMQ worker', 'Versioned documents'],

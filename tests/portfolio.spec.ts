@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const routes = ['professional/overview', 'professional/projects', 'professional/about', 'professional/contact', 'creative/storybook', 'creative/storybook/read', 'creative/toonverse/read', 'creative/ai-lab/read', 'creative/robotics/read', 'creative/food/read', 'creative/projects/read', 'creative/courtside/read']
+const routes = ['professional/overview', 'professional/projects', 'professional/about', 'professional/contact', 'professional/project/santaverse', 'creative/storybook', 'creative/storybook/read', 'creative/toonverse/read', 'creative/ai-lab/read', 'creative/robotics/read', 'creative/food/read', 'creative/projects/read', 'creative/courtside/read']
 const repositories = [
   ['fashionate', 'Fashionate', 'https://github.com/Kalyan-4406/Fashionate'],
   ['vaakmitra', 'VaakMitra', 'https://github.com/Ajey95/VaakMitra'],
   ['immunograph', 'ImmunoGraph', 'https://github.com/Ajey95/immuno-graph'],
   ['living-docs', 'Living Documentation', 'https://github.com/DocPulseAI/documents-generator'],
   ['smart-trolley', 'Smart Trolley', 'https://github.com/Ajey95/TrolleyMakers'],
+  ['santaverse', 'SantaVerse', 'https://github.com/Kalyan-4406/SantaVerse'],
 ]
 
 test('every primary route loads its artwork without errors or page overflow', async ({ page }) => {
@@ -57,7 +58,7 @@ test('professional navigation uses real routes and browser history', async ({ pa
 test('project filters show the matching collection and every project has a repository', async ({ page }) => {
   await page.goto('./#/professional/projects')
   const filters = page.getByRole('group', { name: 'Filter projects' })
-  for (const [name, count] of [['Applied AI', 2], ['Developer tools', 1], ['Embedded', 1], ['Fashion', 0], ['All', 4]] as const) {
+  for (const [name, count] of [['Applied AI', 2], ['Developer tools', 1], ['Embedded', 1], ['Full stack', 1], ['Fashion', 0], ['All', 5]] as const) {
     await filters.getByRole('button', { name, exact: true }).click()
     await expect(page.locator('.build-row')).toHaveCount(count)
     if (name === 'Fashion') await expect(page.locator('#fashionate')).toBeVisible()
@@ -70,7 +71,7 @@ test('project filters show the matching collection and every project has a repos
   }
 })
 
-test('all five case studies have substantive details and correct source links', async ({ page }) => {
+test('all six case studies have substantive details and correct source links', async ({ page }) => {
   for (const [id, name, url] of repositories) {
     await page.goto(`./#/professional/project/${id}`)
     await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
@@ -78,14 +79,45 @@ test('all five case studies have substantive details and correct source links', 
     await expect(page.locator('.project-context')).toContainText('The problem')
     await expect(page.locator('.project-context')).toContainText('How it works')
     await expect(page.locator('.project-context')).toContainText('What it produces')
-    await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', url)
+    await expect(page.getByRole('link', { name: /^View on GitHub/ })).toHaveAttribute('href', url)
     if (id === 'fashionate') { await expect(page.locator('.project-note')).toContainText('fictional demo catalog'); await expect(page.locator('.project-note')).toContainText('optional configuration') }
   }
   await page.getByRole('link', { name: 'All projects', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('COLLECTION.')
 })
 
+test('SantaVerse is discoverable with live and private source links and accurate project notes', async ({ page }) => {
+  await page.goto('./#/professional/overview')
+  await expect(page.locator('.selected-work').getByRole('link', { name: 'SantaVerse', exact: true })).toBeVisible()
+  await page.goto('./#/professional/projects')
+  await expect(page.locator('.filter-rail')).toContainText('6 PROJECTS')
+  await page.getByRole('button', { name: 'Full stack', exact: true }).click()
+  await expect(page.locator('.build-row')).toHaveCount(1)
+  await page.getByRole('link', { name: 'Read SantaVerse case study', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'SantaVerse', exact: true })).toBeVisible()
+  await expect(page.locator('.project-preview img')).toHaveAttribute('src', /santaverse-gateway.webp$/)
+  const live = page.getByRole('link', { name: 'Visit live site', exact: true })
+  await expect(live).toHaveAttribute('href', 'https://santaverse-sigma.vercel.app')
+  await expect(live).toHaveAttribute('target', '_blank')
+  await expect(live).toHaveAttribute('rel', 'noopener noreferrer')
+  await expect(page.getByRole('link', { name: 'View on GitHub (private)', exact: true })).toHaveAttribute('href', 'https://github.com/Kalyan-4406/SantaVerse')
+  await expect(page.locator('.project-note')).toContainText('remain under validation')
+  await expect(page.locator('.project-note')).toContainText('repository is private')
+  await expect(page.locator('.stack-list')).toContainText('Next.js')
+  await expect(page.locator('.stack-list')).toContainText('Supabase')
+  await page.goto('./#/creative/ai-lab/read')
+  await page.getByRole('group', { name: 'Lab project selection' }).getByRole('button', { name: /SantaVerse/ }).click()
+  await page.getByRole('button', { name: 'Pipeline', exact: true }).click()
+  await expect(page.locator('.pipeline')).toContainText('Atomic draw validation')
+  await expect(page.locator('.console-links').getByRole('link', { name: 'Visit live site', exact: true })).toHaveAttribute('href', 'https://santaverse-sigma.vercel.app')
+  await page.goto('./#/creative/projects/read')
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('Supabase')
+  await expect(page.locator('.build-row')).toHaveCount(1)
+  await expect(page.locator('.build-row')).toContainText('SantaVerse')
+})
+
 test('all seven hub options open directly and every world exits to Off the Clock', async ({ page }) => {
+  test.setTimeout(60000)
   await page.goto('./#/creative/storybook')
   for (const id of ['storybook', 'toonverse', 'ai-lab', 'robotics', 'food', 'projects', 'courtside']) {
     const option = page.locator(`.world-selector a[href="#/creative/${id}/read"]`)
@@ -181,9 +213,15 @@ test('physical page animation and paper sound respond to turns and mute', async 
   const coverAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(coverAxe.violations).toEqual([])
   await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const sheet = document.querySelector('.turn-sheet')
+      if (sheet) { Reflect.set(window, '__paperAnimation', getComputedStyle(sheet).animationName); observer.disconnect() }
+    })
+    observer.observe(document.querySelector('.book-spread')!, { childList: true })
+  })
   await page.getByRole('button', { name: 'Next chapter', exact: true }).click()
-  await expect(page.locator('.turn-sheet')).toBeAttached()
-  expect(await page.locator('.turn-sheet').evaluate(element => getComputedStyle(element).animationName)).toBe('turn-forward')
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, '__paperAnimation'))).toBe('turn-forward')
   await expect.poll(() => page.evaluate(() => Reflect.get(window, '__paperStarts'))).toBe(1)
   await expect.poll(() => page.evaluate(() => Reflect.get(window, '__paperContext')?.state)).toBe('running')
   await expect(page.locator('.turn-sheet')).toHaveCount(0)
@@ -296,64 +334,51 @@ test('project themes follow each project in the lab and full case study with acc
     const caseScan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
     expect(caseScan.violations, `case/${id}`).toEqual([])
   }
-  expect(backgrounds.size).toBe(5)
+  expect(backgrounds.size).toBe(6)
 })
 
-test('true 3D sneakers expose every angle and respond to drag and keyboard without auto rotation', async ({ page }) => {
+test('3D sneakers follow the cursor through a full circle without opening options', async ({ page }) => {
   test.setTimeout(60000)
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('./#/professional/overview')
-  await expect(page.locator('.studio-sneaker')).toHaveAttribute('src', /university-blue-kk-tongue.webp$/)
-  await expect(page.locator('.studio-wardrobe-caption')).toHaveText("KK's Wardrode")
   const viewer = page.locator('.sneaker-viewer')
-  await expect(viewer.locator('canvas')).toHaveCount(0)
-  await viewer.getByRole('button', { name: 'Inspect in 360°', exact: true }).click()
-  await expect(viewer).toHaveAttribute('data-status', 'ready')
   const host = viewer.locator('.sneaker-canvas')
-  expect(Number(await host.getAttribute('data-mesh-count'))).toBeGreaterThan(90)
-  await expect(host).toHaveAttribute('data-brand-locations', 'outer-side inner-side tongue heel')
-  const initial = await host.locator('canvas').screenshot()
-  for (const name of ['Side', 'Front', 'Heel', 'Top', 'Sole']) {
-    await viewer.getByRole('button', { name, exact: true }).click()
-    await expect(host).toHaveAttribute('data-view', name.toLowerCase())
-    expect((await host.locator('canvas').screenshot()).equals(initial)).toBe(false)
-    if (name === 'Top') expect(Number(await host.getAttribute('data-polar'))).toBeLessThan(.1)
-    if (name === 'Sole') expect(Number(await host.getAttribute('data-polar'))).toBeGreaterThan(3)
-  }
-  await viewer.getByRole('button', { name: 'Overview', exact: true }).click()
-  const before = await host.getAttribute('data-azimuth')
+  await host.scrollIntoViewIfNeeded()
+  await expect(viewer).toHaveAttribute('data-status', 'ready')
+  await expect(viewer.getByRole('button')).toHaveCount(0)
+  await expect(page.getByText('Inspect in 360', { exact: false })).toHaveCount(0)
+  await expect(host).toHaveAttribute('data-vertices', '13540')
+  await expect(host).toHaveAttribute('data-brand-locations', /tongue/)
+  await expect(page.locator('.studio-wardrobe-caption')).toHaveText("KK's Wardrode")
   const box = (await host.boundingBox())!
-  await page.mouse.move(box.x + box.width * .45, box.y + box.height * .5)
-  await page.mouse.down()
-  await page.mouse.move(box.x + box.width * .75, box.y + box.height * .6, { steps: 8 })
-  await page.mouse.up()
-  await expect(host).toHaveAttribute('data-view', 'custom')
-  expect(await host.getAttribute('data-azimuth')).not.toBe(before)
+  const images: Buffer[] = []
+  for (const x of [.001, .25, .5, .75, .999]) {
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * .5)
+    const target = (x - .5) * Math.PI * 2
+    await expect.poll(async () => Math.abs(Number(await host.getAttribute('data-yaw')) - target)).toBeLessThan(.002)
+    images.push(await host.locator('canvas').screenshot())
+  }
+  expect(images[1].equals(images[3])).toBe(false)
+  expect(Number(await host.getAttribute('data-yaw'))).toBeGreaterThan(3.13)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.mouse.move(box.x + box.width * .5, box.y + box.height * .5)
+  await expect.poll(async () => Math.abs(Number(await host.getAttribute('data-yaw')))).toBeLessThan(.002)
+  const frames = await host.getAttribute('data-frames')
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(await host.getAttribute('data-frames')).toBe(frames)
   await host.focus()
-  await page.keyboard.press('Home')
   await page.keyboard.press('ArrowRight')
-  expect(await host.getAttribute('data-azimuth')).not.toBe(before)
-  const distance = Number(await host.getAttribute('data-distance'))
-  await viewer.getByRole('button', { name: 'Zoom in on sneaker', exact: true }).click()
-  expect(Number(await host.getAttribute('data-distance'))).toBeLessThan(distance)
-  const rail = page.getByRole('group', { name: 'Sneaker colourways' })
+  await expect.poll(async () => Number(await host.getAttribute('data-yaw'))).toBeGreaterThan(.7)
+  await page.keyboard.press('Home')
+  await expect.poll(async () => Math.abs(Number(await host.getAttribute('data-yaw')))).toBeLessThan(.002)
   for (const [name, id] of [['Chicago', 'chicago'], ['Court Purple', 'purple'], ['Volt', 'volt'], ['Panda', 'panda']]) {
-    await rail.getByRole('button', { name, exact: true }).click()
+    await page.getByRole('group', { name: 'Sneaker colourways' }).getByRole('button', { name, exact: true }).click()
     await expect(host).toHaveAttribute('data-theme', id)
     if (id === 'volt' || id === 'panda') {
       await page.evaluate(() => Promise.all(document.querySelector('.app-shell')!.getAnimations().map(animation => animation.finished.catch(() => undefined))))
       const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-      expect(scan.violations, `active 3D / ${id}`).toEqual([])
+      expect(scan.violations, `cursor 3D / ${id}`).toEqual([])
     }
   }
-  await viewer.getByRole('button', { name: 'Reset 3D sneaker view', exact: true }).click()
-  const frames = await host.getAttribute('data-frames')
-  await host.hover()
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  expect(await host.getAttribute('data-frames')).toBe(frames)
-  await viewer.getByRole('button', { name: 'Back to artwork', exact: true }).click()
-  await expect(viewer.locator('canvas')).toHaveCount(0)
-  await expect(viewer.locator('.viewer-poster')).toBeVisible()
 })
 
 test('3D keeps the artwork when WebGL is unavailable', async ({ page }) => {
@@ -365,27 +390,23 @@ test('3D keeps the artwork when WebGL is unavailable', async ({ page }) => {
     } as typeof original
   })
   await page.goto('./#/professional/overview')
-  await page.getByRole('button', { name: 'Inspect in 360°', exact: true }).click()
+  await page.locator('.sneaker-canvas').scrollIntoViewIfNeeded()
   await expect(page.locator('.sneaker-viewer')).toHaveAttribute('data-status', 'unavailable')
   await expect(page.getByRole('status')).toContainText('3D is unavailable')
   await expect(page.locator('.viewer-poster')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Sole', exact: true })).toBeDisabled()
+  await expect(page.locator('.sneaker-viewer').getByRole('button')).toHaveCount(0)
 })
 
-test('storybook sneaker inspection restores reading focus after a 3D dialog', async ({ page }) => {
-  await page.goto('./#/creative/storybook/read')
-  await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
-  await page.getByRole('button', { name: 'Go to chapter 2', exact: true }).click()
-  const opener = page.getByRole('button', { name: '360° sneaker view', exact: true })
-  await opener.click()
-  const dialog = page.getByRole('dialog', { name: 'KK ORIGINALS', exact: true })
-  await expect(dialog.locator('.sneaker-viewer')).toHaveAttribute('data-status', 'ready')
-  await dialog.getByRole('button', { name: 'Heel', exact: true }).click()
-  await expect(dialog.locator('.sneaker-canvas')).toHaveAttribute('data-view', 'heel')
-  await page.keyboard.press('Escape')
-  await expect(dialog).not.toBeVisible()
-  await expect(opener).toBeFocused()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('ONE MORE CHAPTER')
+test('personal worlds have direct 3D shoes and no inspection dialogs', async ({ page }) => {
+  for (const route of ['storybook', 'toonverse/read', 'food/read']) {
+    await page.goto(`./#/creative/${route}`)
+    const viewer = page.locator('.sneaker-viewer')
+    await viewer.scrollIntoViewIfNeeded()
+    await expect(viewer).toHaveAttribute('data-status', 'ready')
+    await expect(viewer.getByRole('button')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /360.*sneaker view/ })).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
 })
 
 test('workbench demo calculates a bill and enforces checkout and reset states', async ({ page }) => {

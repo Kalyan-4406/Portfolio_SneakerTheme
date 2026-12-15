@@ -19,6 +19,11 @@
   .project-scene[data-project=living-docs] { --paper:#f4f0e5; --ink:#292922; --accent:#5b542d; --accent-strong:#514925; --soft:#e3dcc4; --muted:#686452; --project-glow:#c9bc7c42; }
   .project-scene[data-project=smart-trolley] { --paper:#0c231b; --ink:#eef7ed; --accent:#b9e6a8; --accent-strong:#b9e6a8; --soft:#203e2d; --muted:#bed0c2; --project-glow:#4885553d; }
   .project-scene[data-project=fashionate] { --paper:#fbede6; --ink:#38231f; --accent:#943a4c; --accent-strong:#842e40; --soft:#eed0d5; --muted:#72555b; --project-glow:#d07b9240; }
+  .project-scene[data-project=santaverse] { --paper:#0c1e29; --ink:#faf2df; --accent:#efd095; --accent-strong:#efd095; --soft:#243e43; --muted:#c7d1cd; --project-glow:#3a9c8842; background-image:radial-gradient(ellipse at 85% 5%,#3a9c8842,transparent 55%),radial-gradient(ellipse at 10% 65%,#d3ac6320,transparent 55%); }
+  .project-destinations { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-top:22px; }
+  .project-preview { margin:25px 0; }
+  .project-preview img { width:100%; height:auto; border:1px solid color-mix(in srgb,var(--accent) 40%,transparent); }
+  .project-preview figcaption { font:10px/1.7 var(--mono); margin-top:8px; color:var(--muted); }
   .lab-world.project-scene { padding-bottom:0; }
   .lab-world .lab-layout { background:color-mix(in srgb,var(--paper) 88%,transparent); padding-top:10px; }
   .lab-world .lab-heading { min-height:235px; }
@@ -34,6 +39,7 @@
   .build-row[data-project=living-docs] { --row-colour:#9c8750; }
   .build-row[data-project=smart-trolley] { --row-colour:#50905a; }
   .build-row[data-project=fashionate] { --row-colour:#ad5570; }
+  .build-row[data-project=santaverse] { --row-colour:#be9d58; }
   .is-studio .build-row[data-project] { border-left:3px solid var(--row-colour); padding-left:14px; }
   .is-studio .build-row[data-project]:hover { background:color-mix(in srgb,var(--row-colour) 13%,var(--paper)); }
   @media(max-width:900px) { .project-case-scene .project-dialog-content { padding:25px; } }
@@ -47,5 +53,5 @@
     .project-case-scene .project-dialog-content { padding:20px 16px; }
     .is-studio .build-row[data-project] { padding-left:10px; }
   }
-  @media(prefers-reduced-motion:reduce) { .tilt.is-spinning { animation:none; transform:none; } .lab-world.project-scene { transition:none; } }
+  @media(prefers-reduced-motion:reduce) { .lab-world.project-scene { transition:none; } }
 }

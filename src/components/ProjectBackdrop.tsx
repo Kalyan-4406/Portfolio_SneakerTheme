@@ -1,6 +1,11 @@
 export default function ProjectBackdrop({ id }: { id: string }) {
   return <svg className="project-backdrop" viewBox="0 0 1200 1100" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-    {id === 'vaakmitra' ? <g fill="none" stroke="currentColor" strokeWidth="2">
+    {id === 'santaverse' ? <g fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M-50 160Q180-30 420 110T900 100T1350 120M-50 205Q190 15 430 155T910 145T1350 165" />
+      <path d="m955 205-85 120h45l-75 110h50l-80 125h290l-80-125h50l-75-110h45Zm-18 355v65h36v-65" />
+      <path d="m710 575 80-65 80 65v105H710Zm0 0h160m-115 105v-60h35v60m-75-85h20v20h-20m90-20h20v20h-20M1000 725h140v120h-140Zm-10-25h160v25H990m80-25v145m0-145c-75 0-60-65-25-42l25 42c75 0 60-65 25-42Z" />
+      {[[690,245],[1090,410],[555,590],[950,90],[1140,950]].map(([x,y]) => <path key={`${x}-${y}`} d={`M${x-14} ${y}h28m-14-14v28m-10-24 20 20m0-20-20 20`} />)}
+    </g> : id === 'vaakmitra' ? <g fill="none" stroke="currentColor" strokeWidth="2">
       {[0, 45, 90, 135, 180, 225].map(offset => <path key={offset} transform={`translate(0 ${offset})`} d="M-100 95 C70 95 65 50 145 50 S200 210 250 210 S300 5 350 5 S410 175 460 175 S520 50 590 50 S650 120 730 120 S850 70 940 70 S1010 170 1100 170 S1200 95 1300 95" />)}
       <circle cx="1050" cy="720" r="170" /><circle cx="1050" cy="720" r="115" /><path d="M995 660v100a55 55 0 0 0 110 0V660M1050 815v55m-35 0h70" />
     </g> : id === 'immunograph' ? <g fill="none" stroke="currentColor" strokeWidth="2">

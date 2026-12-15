@@ -2,9 +2,10 @@ const base = import.meta.env.BASE_URL
 
 export const assets = {
   avatar: `${base}images/avatar.webp`,
+  santaverse: `${base}images/santaverse-gateway.webp`,
   sneaker: `${base}images/sneaker-kk-tongue.webp`,
   fashionate: `${base}images/fashionate-kk.webp`,
-  resume: `${base}kalyantar.pdf`,
+  resume: `${base}kalyantar.pdf?v=santaverse`,
   university: `${base}images/university-blue-kk-tongue.webp`,
   purple: `${base}images/court-purple-kk-tongue.webp`,
   volt: `${base}images/volt-runner-kk.webp`,

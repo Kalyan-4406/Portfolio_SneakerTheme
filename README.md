@@ -29,7 +29,7 @@ The production output is `dist/`. Preview runs at http://127.0.0.1:4317/Portfoli
 
 The portfolio uses hash routes, so every page can be linked directly and refreshed on GitHub Pages.
 
-- **Studio:** Overview, Projects, About, Contact, and five full project case studies.
+- **Studio:** Overview, Projects, About, Contact, and six full project case studies.
 - **The rotation:** University Blue court grids, Chicago speed stripes, Court Purple glow and halftone, dark neon Volt, and monochrome Panda checks. Each colourway changes the full studio palette and sneaker stage; the selected colourway persists locally. Projects, About, and Contact have distinct background treatments.
 - **The Storybook:** a closed hardcover titled Kalyan, Unfiltered, seven original personal chapters, 3D page turns, clickable/draggable bottom corners, a synthesized paper-rustle sound with mute, saved reading position, and optional narration. A compact top-left arrow returns to Off the Clock in every world.
 - **Alien Signal:** four playful power modes, changing banter, and an original sci-fi soundtrack.
@@ -66,7 +66,7 @@ npm run build
 npm test
 ```
 
-On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Forty-six browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, KK branding, route backgrounds, navigation/history, project filters and repository destinations, direct entry and exit for all seven worlds, the hardcover, corner clicks and drags, page animation, real paper-turn audio and mute, closing the book, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility including Volt/Panda studio contrast, reduced motion, and unknown-route recovery.
+On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Fifty-two browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, KK branding, route backgrounds, navigation/history, project filters and repository destinations, direct entry and exit for all seven worlds, the hardcover, corner clicks and drags, page animation, real paper-turn audio and mute, closing the book, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility including Volt/Panda studio contrast, reduced motion, and unknown-route recovery.
 
 Speech tests stub the speech engine to verify the requested text and lifecycle; actual voice availability, pronunciation, and audible playback depend on the browser and operating system. Clipboard requires a secure context or localhost. No external provider requests are needed by the app.
 
@@ -89,7 +89,7 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 | `public/kalyantar.pdf` | Updated one-page resume with Fashionate, portfolio and project links |
 | `docs/resume.json`, `scripts/build_resume.py` | Resume source and ReportLab PDF builder |
 | `src/project-themes.css`, `src/components/ProjectBackdrop.tsx` | KK captions and project-specific visual themes |
-| `src/three/`, `src/components/SneakerViewer.tsx`, `src/sneaker-viewer.css` | Original interactive 3D sneakers, orbit/zoom, view presets and artwork fallback |
+| `src/three/`, `src/components/SneakerViewer.tsx`, `src/sneaker-viewer.css` | Cursor-controlled 3D sneaker animation, five shader colourways and artwork fallback |
 | `docs/kk-art-prompts.md` | Built-in Image Gen edit prompts and branded output filenames |
 | `tests/portfolio.spec.ts` | Browser interaction and accessibility coverage |
 | `docs/design.md` | Design direction, content sources, art briefs, implementation decisions |
@@ -102,3 +102,11 @@ The supplied reference portfolio informed the idea of exploring work and persona
 ## Rebuild the resume
 
 Edit `docs/resume.json`, install the Python `reportlab` package, then run `python scripts/build_resume.py`. The builder writes `public/kalyantar.pdf` with native selectable text and clickable links. Education and project content are grounded in the supplied resume and Fashionate notes.
+
+## SantaVerse
+
+SantaVerse appears in Selected Work, the project collection (including the Full stack filter), the project search, the project explorer, and its own deep-linkable case study. Its Christmas village background uses original decorative SVG, and the preview is a screenshot of the deployed public gateway. The public site is https://santaverse-sigma.vercel.app; the GitHub destination is explicitly labelled private. Hosted email sign-in and real multi-user validation remain pending, as recorded in the supplied project notes. Operational IDs, environment configuration and account-management instructions from those notes are not portfolio content. The one-page resume and skill stack include the project.
+
+## Cursor-driven sneaker animation
+
+Sneakers load directly in 3D as their stage enters view. Move the cursor across a shoe to turn it through a full circle, or swipe horizontally on touch. Arrow keys turn the shoe; Home returns it to rest. There are no inspection buttons, angle presets, or separate viewing dialogs. The detailed mesh is adapted from Shopify's CC BY 4.0 sample; model source, modifications and license are in `public/licenses/sneaker-model.txt`. The compressed GLB is self-hosted; no model service or credentials are required.

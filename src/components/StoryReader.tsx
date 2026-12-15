@@ -1,5 +1,4 @@
 import WardrobeCaption from './WardrobeCaption'
-import SneakerInspect from './SneakerInspect'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, List, Sparkles, Square, Volume2, VolumeX } from 'lucide-react'
 import { chapters } from '../data/worlds'
@@ -87,7 +86,7 @@ export default function StoryReader() {
         <h1>{page.title.slice(0, page.title.lastIndexOf(' '))}{' '}<br /><span className="book-title-accent">{page.title.slice(page.title.lastIndexOf(' ') + 1)}</span></h1>
         <p className="book-body">{page.body}</p>
         <img key={page.image} src={page.image} width="1200" height="800" alt={page.imageAlt} />
-        {chapter === 1 || chapter === 6 ? <><WardrobeCaption /><SneakerInspect theme="purple" /></> : null}
+        {chapter === 1 || chapter === 6 ? <WardrobeCaption /> : null}
       </article>
       <article className="book-page book-right">
         <div className="book-toolbar"><button className="text-link" onClick={() => setContents(!contents)} aria-expanded={contents}><List size={17} />Chapter contents</button><SoundButton sound={sound} /><span>KALYAN'S FIELD NOTES</span></div>

@@ -1,134 +1,85 @@
 import * as THREE from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createSneaker, disposeSneaker } from './createSneaker'
 import type { ThemeId } from '../data/worlds'
 
-export type SneakerView = 'overview' | 'side' | 'front' | 'heel' | 'top' | 'sole'
 export interface SneakerStage {
   setTheme: (theme: ThemeId) => void
-  setView: (view: SneakerView) => void
-  zoom: (factor: number) => void
-  orbit: (azimuth: number, polar: number) => void
+  point: (horizontal: number, vertical: number) => void
+  orbit: (yaw: number, pitch: number) => void
+  reset: () => void
   dispose: () => void
 }
 
-const directions: Record<SneakerView, [number, number, number]> = {
-  overview: [-.32, .28, 1], side: [0, .08, 1], front: [-1, .22, .03], heel: [1, .2, .03], top: [0, 1, .045], sole: [0, -1, .045],
-}
-
-export function createSneakerStage(host: HTMLDivElement, initialTheme: ThemeId, onView: (view: SneakerView | 'custom') => void): SneakerStage {
+export async function createSneakerStage(host: HTMLDivElement, theme: ThemeId): Promise<SneakerStage> {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true })
-  if (!context) throw new Error('WebGL2 is unavailable')
+  if (!context) throw new Error('WebGL2 unavailable')
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = .9
-  renderer.setClearColor(0x000000, 0)
+  renderer.toneMappingExposure = 1.15
+  renderer.setClearColor(0, 0)
+  const scene = new THREE.Scene()
+  const camera = new THREE.PerspectiveCamera(34, 1, .1, 50)
+  const environment = new RoomEnvironment()
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  const lighting = pmrem.fromScene(environment)
+  environment.dispose(); pmrem.dispose()
+  scene.environment = lighting.texture
+  scene.add(new THREE.HemisphereLight('#ffffff', '#7e8d9e', 1.4))
+  const key = new THREE.DirectionalLight('#fff6eb', 2.5); key.position.set(-3, 6, 4); scene.add(key)
+  const fill = new THREE.DirectionalLight('#bcd9ff', 1); fill.position.set(3, 2, -3); scene.add(fill)
+  let model: Awaited<ReturnType<typeof createSneaker>>
+  try { model = await createSneaker(theme) }
+  catch (error) { lighting.dispose(); renderer.dispose(); renderer.forceContextLoss(); throw error }
+  scene.add(model.object)
+  const size = new THREE.Box3().setFromObject(model.object).getSize(new THREE.Vector3())
   canvas.setAttribute('aria-hidden', 'true')
   host.appendChild(canvas)
-  const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(34, 1, .1, 60)
-  const controls = new OrbitControls(camera, canvas)
-  controls.enablePan = false
-  controls.enableDamping = false
-  controls.autoRotate = false
-  controls.minDistance = 3.3
-  controls.maxDistance = 15
-  controls.minPolarAngle = .035
-  controls.maxPolarAngle = Math.PI - .035
-  controls.rotateSpeed = .75
-  controls.zoomSpeed = .8
-  scene.add(new THREE.HemisphereLight('#ffffff', '#53616d', 1.5))
-  const key = new THREE.DirectionalLight('#fff5e8', 2.5); key.position.set(-3, 6, 5); scene.add(key)
-  const fill = new THREE.DirectionalLight('#dceaff', 1.25); fill.position.set(3, 3, -4); scene.add(fill)
-  const rim = new THREE.DirectionalLight('#ffffff', 1.7); rim.position.set(-4, 1, -3); scene.add(rim)
-  let model = createSneaker(initialTheme)
-  scene.add(model)
-  let disposed = false
-  let view: SneakerView | 'custom' = 'overview'
-  let changingView = false
-  let frames = 0
-
+  host.dataset.theme = theme
+  host.dataset.brandLocations = model.object.children.filter(item => item.name.startsWith('KK-')).map(item => item.name.replace('KK-', '').replace('-brand', '')).join(' ')
+  let vertices = 0
+  model.object.traverse(item => { if (item instanceof THREE.Mesh && !item.name.startsWith('KK-')) vertices += item.geometry.attributes.position.count })
+  host.dataset.vertices = String(vertices)
+  let disposed = false, frame = 0, frames = 0, previousTime = 0
+  let yaw = 0, pitch = 0, targetYaw = 0, targetPitch = 0
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   function render() {
     if (disposed) return
+    model.object.rotation.set(pitch, yaw, -.07)
     renderer.render(scene, camera)
-    host.dataset.azimuth = controls.getAzimuthalAngle().toFixed(4)
-    host.dataset.polar = controls.getPolarAngle().toFixed(4)
-    host.dataset.distance = controls.getDistance().toFixed(4)
-    host.dataset.frames = String(++frames)
+    host.dataset.yaw = yaw.toFixed(4); host.dataset.pitch = pitch.toFixed(4); host.dataset.targetYaw = targetYaw.toFixed(4); host.dataset.frames = String(++frames)
   }
-  function fit(direction: THREE.Vector3) {
-    direction.normalize()
-    const box = new THREE.Box3().setFromObject(model)
-    const centre = box.getCenter(new THREE.Vector3())
-    const right = new THREE.Vector3().crossVectors(camera.up, direction).normalize()
-    const up = new THREE.Vector3().crossVectors(direction, right).normalize()
-    const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
-    let distance = 0
-    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
-      const corner = new THREE.Vector3(x, y, z).sub(centre)
-      distance = Math.max(distance, Math.abs(corner.dot(right)) / (tangent * camera.aspect) + corner.dot(direction), Math.abs(corner.dot(up)) / tangent + corner.dot(direction))
-    }
-    controls.target.copy(centre)
-    camera.position.copy(centre).addScaledVector(direction, distance * 1.04)
-    controls.update()
+  function tick(time: number) {
+    frame = 0
+    if (disposed) return
+    const dt = previousTime ? Math.min(.06, (time - previousTime) / 1000) : 1 / 60
+    previousTime = time
+    const blend = reduced.matches ? 1 : 1 - Math.exp(-12 * dt)
+    yaw += (targetYaw - yaw) * blend; pitch += (targetPitch - pitch) * blend
+    if (Math.abs(targetYaw - yaw) < .001 && Math.abs(targetPitch - pitch) < .001) { yaw = targetYaw; pitch = targetPitch; previousTime = 0 }
+    else frame = requestAnimationFrame(tick)
     render()
   }
-  function setView(next: SneakerView) {
-    view = next
-    changingView = true
-    fit(new THREE.Vector3(...directions[next]))
-    changingView = false
-    host.dataset.view = next
-    onView(next)
-  }
+  function animate() { if (!frame && !disposed) frame = requestAnimationFrame(tick) }
   function resize() {
     if (disposed) return
     const width = Math.max(1, host.clientWidth), height = Math.max(1, host.clientHeight)
-    renderer.setSize(width, height, false)
-    camera.aspect = width / height
-    camera.updateProjectionMatrix()
-    changingView = true
-    fit(camera.position.distanceTo(controls.target) > 0 ? camera.position.clone().sub(controls.target) : new THREE.Vector3(...directions.overview))
-    changingView = false
-  }
-  function change() {
-    if (!changingView) { view = 'custom'; host.dataset.view = 'custom'; onView('custom') }
+    renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix()
+    const halfWidth = Math.hypot(size.x, size.z) / 2
+    const halfHeight = size.y / 2 + .45
+    const distance = Math.max(halfWidth / (Math.tan(THREE.MathUtils.degToRad(17)) * camera.aspect), halfHeight / Math.tan(THREE.MathUtils.degToRad(17))) + size.z * .4
+    camera.position.copy(new THREE.Vector3(-.28, .3, 1).normalize().multiplyScalar(distance * 1.12)); camera.lookAt(0, 0, 0)
     render()
   }
-  controls.addEventListener('change', change)
-  host.dataset.theme = initialTheme
-  host.dataset.brandLocations = 'outer-side inner-side tongue heel'
-  host.dataset.meshCount = String(model.children.length)
-  camera.position.set(...directions.overview)
-  resize()
-  setView('overview')
-  const observer = new ResizeObserver(resize)
-  observer.observe(host)
-
+  const observer = new ResizeObserver(resize); observer.observe(host); resize()
   return {
-    setTheme(theme) {
-      if (disposed || theme === host.dataset.theme) return
-      scene.remove(model); disposeSneaker(model); model = createSneaker(theme); scene.add(model)
-      host.dataset.theme = theme; host.dataset.meshCount = String(model.children.length)
-      if (view !== 'custom') setView(view); else { changingView = true; fit(camera.position.clone().sub(controls.target)); changingView = false }
-      render()
-    },
-    setView,
-    zoom(factor) {
-      const offset = camera.position.clone().sub(controls.target)
-      offset.setLength(THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance))
-      camera.position.copy(controls.target).add(offset); controls.update(); render()
-    },
-    orbit(azimuth, polar) {
-      const sphere = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
-      sphere.theta += azimuth; sphere.phi = THREE.MathUtils.clamp(sphere.phi + polar, controls.minPolarAngle, controls.maxPolarAngle)
-      camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(sphere)); controls.update(); render()
-    },
-    dispose() {
-      disposed = true; observer.disconnect(); controls.removeEventListener('change', change); controls.dispose(); disposeSneaker(model); renderer.dispose(); renderer.forceContextLoss(); canvas.remove()
-    },
+    setTheme(next) { if (!disposed) { model.setTheme(next); host.dataset.theme = next; render() } },
+    point(x, y) { targetYaw = (THREE.MathUtils.clamp(x, 0, 1) - .5) * Math.PI * 2; targetPitch = (.5 - THREE.MathUtils.clamp(y, 0, 1)) * 1.2; animate() },
+    orbit(y, p) { targetYaw += y; targetPitch = THREE.MathUtils.clamp(targetPitch + p, -.7, .7); animate() },
+    reset() { targetYaw = targetPitch = 0; animate() },
+    dispose() { disposed = true; cancelAnimationFrame(frame); observer.disconnect(); disposeSneaker(model.object); lighting.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove() },
   }
 }

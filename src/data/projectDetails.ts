@@ -6,6 +6,11 @@ export interface ProjectDetails {
 
 // Expanded from the resume and the owner's project description.
 export const projectDetails: Record<string, ProjectDetails> = {
+  santaverse: {
+    problem: 'Organizing Secret Santa involves more than assigning names: invitations need approval, pairing rules must be respected, and each person should only see the information intended for them. SantaVerse brings those decisions into one private group experience.',
+    workflow: 'The Next.js App Router and TypeScript interface use Supabase authentication, PostgreSQL, private storage, and Realtime. Owners approve members, set budgets and dates, and choose automatic constrained matching or a manually reviewed draw. The server checks the roster revision and saves a complete valid pairing atomically.',
+    result: 'Members can follow their outgoing assignment, maintain wishlists, exchange anonymous letters, chat, and track gift progress. Owners manage a private ledger and control a separate final reveal. Ten themed rooms and opt-in synthesized Jingle Bells make the application feel like a shared Christmas village; hosted sign-in and multi-user validation are still pending.',
+  },
   fashionate: {
     problem: 'Choosing an outfit means balancing personal taste, the occasion, what is already in the wardrobe, and how much to spend. Fashionate brings those decisions into one local-first styling workflow.',
     workflow: 'Upload a clothing photo, detect its colours, and combine it with a style profile, occasion, wardrobe, and budget. The Python/FastAPI backend supports the HTML, CSS, and JavaScript interface; optional AI recognition can enrich the clothing input.',
