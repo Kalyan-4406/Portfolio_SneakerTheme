@@ -99,6 +99,14 @@ All five projects share expanded problem, workflow, and output sections across t
 
 The header and vector favicon now use bold KK initials. Local reading/theme storage retains its previous keys so existing visitor preferences survive the branding change.
 
-Every hub option links directly to its read route. Pointer hover or keyboard focus previews the artwork; the existing preview action remains available. All reader headers and the shared exit at the end of each world return to the canonical Off the Clock hub. Chapter seven replaces its disabled next control with a working Exit storybook link, which stops active narration.
+Every hub option links directly to its read route. Pointer hover or keyboard focus previews the artwork; the existing preview action remains available. A small back-arrow icon at the top left of every reader returns to the canonical Off the Clock hub. The large bottom exit banner is removed. Chapter seven offers Close book, returning to the cover while retaining the saved chapter.
 
 Native CSS patterns distinguish the five studio colourways: University Blue court grids, Chicago diagonal stripes, Court Purple atmospheric halftone, dark Volt technical grids with lime accents, and Panda monochrome checks. Projects uses a collection/blueprint composition; About adds ruled-paper surroundings and an inset skills ledger; Contact uses halftone dots and a court-arc panel. These patterns are decorative, request no additional images, and follow the selected theme. Narrow layouts and reduced-motion preferences retain the same controls.
+
+## Kalyan, Unfiltered
+
+The storybook now opens with a live HTML/CSS purple linen hardcover, readable title, spine, page edges, and an accessible full-cover open button. Returning readers can continue their saved chapter or start from chapter one. Closing the book returns to this cover.
+
+Native 3D sheets animate forward and backward turns. Bottom-left and bottom-right corner controls accept clicks, keyboard activation, and pointer drags; regular chapter buttons, progress, and contents remain available. Animation locks prevent overlapping turns, a fallback clears interrupted animations, and reduced-motion visitors receive immediate chapter changes. On phones, turns return to the start of the book, and both corner controls remain at the bottom of the complete book.
+
+A short original paper-rustle effect is synthesized with filtered noise on user-initiated turns. Its independent mute preference is saved locally; audio starts only after interaction, sources disconnect when finished, and the context closes when leaving the book. The generic browser text-to-speech helper line is removed from the avatar; playback errors and unavailable-voice messages remain contextual. No new raster assets or audio recordings are required.

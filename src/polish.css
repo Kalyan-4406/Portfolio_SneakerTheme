@@ -65,13 +65,6 @@
   .world-selector>a { transition:background .2s,transform .2s; }
   .world-selector>a[data-preview=true] { background:var(--accent); color:#111518; border-color:var(--accent); }
   .world-selector>a:hover { transform:translateX(5px); }
-  .world-outro { display:flex; justify-content:space-between; align-items:center; gap:24px; border-top:1px solid color-mix(in srgb,var(--ink) 40%,transparent); margin-top:35px; padding-block:25px; }
-  .world-outro .mono { color:var(--accent); font-size:10px; }
-  .world-outro h2 { font-size:35px; margin-top:7px; line-height:1; }
-  .world-outro .button { white-space:nowrap; background:var(--accent); color:var(--paper); border-color:var(--accent); }
-  .is-creative[data-theme=chicago] .world-outro .button { color:#fff8ec; background:var(--accent-strong); border-color:var(--accent-strong); }
-  .world-outro+.world-nav { margin-top:0; }
-  .story-exit { white-space:nowrap; }
 
   @media(max-width:1100px) {
     .is-studio .about-right { padding:20px; }
@@ -81,7 +74,6 @@
     .wordmark { font-size:43px; }
     .work-page .featured-project { padding:15px; }
     .work-page .page-introduction { padding-left:17px; }
-    .world-outro h2 { font-size:28px; }
   }
   @media(max-width:600px) {
     .wordmark { font-size:40px; }
@@ -93,10 +85,6 @@
     .is-studio .contact h1 { font-size:13.8vw; }
     .work-page .page-introduction { padding-left:12px; border-left-width:3px; }
     .work-page .featured-project { padding:12px; box-shadow:5px 5px 0 var(--soft); }
-    .world-outro { flex-direction:column; align-items:flex-start; gap:20px; }
-    .world-outro h2 { font-size:32px; }
-    .world-outro .button { min-height:47px; font-size:13px; }
-    .book-controls .story-exit { font-size:11px; padding-inline:12px; min-height:44px; }
   }
   @media(prefers-reduced-motion:reduce) { .rotation-rail button,.world-selector>a { transition:none; } }
 }

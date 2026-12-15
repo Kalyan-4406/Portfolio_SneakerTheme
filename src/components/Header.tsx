@@ -1,4 +1,4 @@
-import { ArrowUpRight, Grid2X2, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Volume2, VolumeX } from 'lucide-react'
 import { themes } from '../data/worlds'
 import type { ThemeId, World } from '../data/worlds'
 import { profile } from '../data/portfolio'
@@ -7,10 +7,11 @@ export default function Header({ route, theme, onTheme, world, reader, playing, 
   const creative = route.startsWith('/creative')
   return <>
     <header className={`site-header page-width ${reader ? 'reader-header' : ''}`}>
+      {reader ? <a className="reader-exit icon-button" href="#/creative/storybook" aria-label="Exit to Off the Clock" title="Back to Off the Clock"><ArrowLeft size={19} /></a> : null}
       <a className="wordmark" href="#/professional/overview" aria-label="Kalyan Kumar, home">KK</a>
       {reader ? <span className="reader-breadcrumb">OFF THE CLOCK <span>/</span> {world?.name.toUpperCase()}</span> : <nav aria-label="Main navigation">{['Overview', 'Projects', 'About', 'Contact'].map(item => <a key={item} href={`#/professional/${item.toLowerCase()}`} aria-current={route === `/professional/${item.toLowerCase()}` ? 'page' : undefined}>{item}</a>)}</nav>}
       <div className="header-tools">
-        {reader ? <a className="worlds-return" href="#/creative/storybook"><Grid2X2 size={17} />All worlds</a> : <div className="mode-switch" aria-label="Portfolio mode"><a href="#/professional/overview" aria-current={!creative ? 'page' : undefined}>STUDIO</a><a href="#/creative/storybook" aria-current={creative ? 'page' : undefined}>OFF THE CLOCK</a></div>}
+        {!reader ? <div className="mode-switch" aria-label="Portfolio mode"><a href="#/professional/overview" aria-current={!creative ? 'page' : undefined}>STUDIO</a><a href="#/creative/storybook" aria-current={creative ? 'page' : undefined}>OFF THE CLOCK</a></div> : null}
         <button className="header-sound icon-button" onClick={onSound} aria-label="Soundtrack controls" aria-expanded={soundOpen}>{playing ? <Volume2 size={21} /> : <VolumeX size={21} />}</button>
       </div>
     </header>

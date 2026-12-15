@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { assets } from '../data/assets'
 import { worlds } from '../data/worlds'
 import type { World } from '../data/worlds'
@@ -7,7 +7,7 @@ import type { TopicId } from '../data/portfolio'
 import { Tilt } from './Primitives'
 
 export function WorldNav({ current }: { current: string }) {
-  return <><div className="world-outro page-width"><div><span className="mono">OFF THE CLOCK</span><h2>THERE'S MORE TO EXPLORE.</h2></div><a className="button exit-world" href="#/creative/storybook"><ArrowLeft size={18} />Exit to Off the Clock</a></div><nav className="world-nav page-width" aria-label="Personal worlds">{worlds.map(world => <a key={world.id} href={`#/creative/${world.id}/read`} aria-current={world.id === current ? 'page' : undefined}>{world.short}</a>)}</nav></>
+  return <nav className="world-nav page-width" aria-label="Personal worlds">{worlds.map(world => <a key={world.id} href={`#/creative/${world.id}/read`} aria-current={world.id === current ? 'page' : undefined}>{world.short}</a>)}</nav>
 }
 export function WorldHub({ world, onAvatar }: { world: World; onAvatar: (topic: TopicId) => void }) {
   const [preview, setPreview] = useState<World>(world)

@@ -102,12 +102,14 @@ test('all seven hub options open directly and every world exits to Off the Clock
   await page.locator('.world-selector a[href="#/creative/courtside/read"]').focus()
   await page.getByRole('link', { name: 'Open this world' }).click()
   await expect(page).toHaveURL(/creative\/courtside\/read$/)
-  await page.getByRole('link', { name: 'All worlds', exact: true }).click()
+  await page.getByRole('link', { name: 'Exit to Off the Clock', exact: true }).click()
   await expect(page.locator('.world-selector')).toBeVisible()
 })
 
 test('storybook turns chapters, opens contents, and remembers the reading position', async ({ page }) => {
   await page.goto('./#/creative/storybook/read')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kalyan, Unfiltered')
+  await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Previous chapter', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: 'Next chapter', exact: true }).click()
   await expect(page.locator('.book-body')).toContainText('Until Love Sets Us Apart')
@@ -116,8 +118,9 @@ test('storybook turns chapters, opens contents, and remembers the reading positi
   await page.getByRole('navigation', { name: 'Chapter contents' }).getByRole('button', { name: /DRESS WITH INTENTION/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DRESS WITH INTENTION.')
   await expect(page.getByRole('button', { name: 'Next chapter', exact: true })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Exit storybook', exact: true })).toHaveAttribute('href', '#/creative/storybook')
+  await expect(page.getByRole('button', { name: 'Close book', exact: true })).toBeVisible()
   await page.reload()
+  await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('DRESS WITH INTENTION.')
   await page.getByRole('button', { name: 'Go to chapter 4', exact: true }).click()
   await expect(page.locator('.book-body')).toContainText('naatu kodi')
@@ -130,8 +133,67 @@ test('storybook turns chapters, opens contents, and remembers the reading positi
     await expect(image).toHaveAttribute('alt', /.+/)
   }
   expect(chapterImages.size).toBe(7)
-  await page.getByRole('link', { name: 'Exit storybook', exact: true }).click()
+  await page.getByRole('button', { name: 'Close book', exact: true }).click()
+  await expect(page.locator('.closed-book')).toBeVisible()
+  await page.getByRole('link', { name: 'Exit to Off the Clock', exact: true }).click()
   await expect(page.locator('.world-selector')).toBeVisible()
+})
+
+test('bottom book corners support clicks, drags, keyboard turns, and closing', async ({ page }) => {
+  await page.goto('./#/creative/storybook/read')
+  await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
+  await page.getByRole('button', { name: 'Turn to next chapter from bottom-right corner', exact: true }).click()
+  await expect(page.locator('.book-meta').first()).toContainText('02 / 07')
+  const corner = page.getByRole('button', { name: 'Turn to next chapter from bottom-right corner', exact: true })
+  await corner.scrollIntoViewIfNeeded()
+  const bounds = (await corner.boundingBox())!
+  await page.mouse.move(bounds.x + 40, bounds.y + 40)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x - 60, bounds.y + 5, { steps: 8 })
+  await page.mouse.up()
+  await expect(page.locator('.book-meta').first()).toContainText('03 / 07')
+  const previous = page.getByRole('button', { name: 'Turn to previous chapter from bottom-left corner', exact: true })
+  await previous.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.book-meta').first()).toContainText('02 / 07')
+  await previous.click()
+  await page.getByRole('button', { name: 'Close book from bottom-left corner', exact: true }).click()
+  await expect(page.locator('.closed-book')).toBeVisible()
+})
+
+test('physical page animation and paper sound respond to turns and mute', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    Reflect.set(window, '__paperStarts', 0)
+    const Native = window.AudioContext
+    window.AudioContext = class extends Native {
+      constructor(options?: AudioContextOptions) { super(options); Reflect.set(window, '__paperContext', this) }
+      createBufferSource() {
+        const source = super.createBufferSource()
+        const start = source.start.bind(source)
+        source.start = (...args: Parameters<AudioBufferSourceNode['start']>) => { Reflect.set(window, '__paperStarts', Reflect.get(window, '__paperStarts') + 1); start(...args) }
+        return source
+      }
+    }
+  })
+  await page.goto('./#/creative/storybook/read')
+  expect(await page.evaluate(() => Reflect.get(window, '__paperStarts'))).toBe(0)
+  const coverAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(coverAxe.violations).toEqual([])
+  await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
+  await page.getByRole('button', { name: 'Next chapter', exact: true }).click()
+  await expect(page.locator('.turn-sheet')).toBeAttached()
+  expect(await page.locator('.turn-sheet').evaluate(element => getComputedStyle(element).animationName)).toBe('turn-forward')
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, '__paperStarts'))).toBe(1)
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, '__paperContext')?.state)).toBe('running')
+  await expect(page.locator('.turn-sheet')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Mute page-turn sound', exact: true }).click()
+  await page.getByRole('button', { name: 'Next chapter', exact: true }).click()
+  await expect(page.locator('.turn-sheet')).toHaveCount(0)
+  expect(await page.evaluate(() => Reflect.get(window, '__paperStarts'))).toBe(1)
+  await expect(page.getByRole('button', { name: 'Enable page-turn sound', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('link', { name: 'Exit to Off the Clock', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, '__paperContext')?.state)).toBe('closed')
 })
 
 test('KK branding and distinct backgrounds work across all five studio themes', async ({ page }) => {
@@ -280,6 +342,7 @@ test('storybook narration reads the current chapter and stops when turning pages
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { cancel: () => Reflect.set(window, '__cancelled', true), speak: (utterance: SpeechSynthesisUtterance) => Reflect.set(window, '__said', utterance.text) } })
   })
   await page.goto('./#/creative/storybook/read')
+  await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
   await page.getByRole('button', { name: 'Go to chapter 2', exact: true }).click()
   await page.getByRole('button', { name: 'Read this chapter aloud', exact: true }).click()
   expect(await page.evaluate(() => Reflect.get(window, '__said'))).toContain('Until Love Sets Us Apart')
@@ -310,6 +373,7 @@ test('primary experiences pass automated accessibility checks', async ({ page })
   for (const route of ['professional/overview', 'professional/projects', 'creative/storybook', 'creative/storybook/read', 'creative/toonverse/read', 'creative/ai-lab/read', 'creative/food/read']) {
     await page.goto(`./#/${route}`)
     await page.evaluate(() => document.fonts.ready)
+    if (route === 'creative/storybook/read') await page.getByRole('button', { name: 'Open Kalyan, Unfiltered', exact: true }).click()
     const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
     expect(scan.violations, route).toEqual([])
   }

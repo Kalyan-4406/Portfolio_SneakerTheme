@@ -61,7 +61,7 @@ export default function AvatarGuide({ initialTopic, onClose }: { initialTopic: T
         <div className="guide-topics" role="group" aria-label="Avatar introduction modes">{topics.map(item => <button key={item.id} onClick={() => choose(item.id)} aria-pressed={topicId === item.id}>{item.label}</button>)}</div>
         <div aria-live="polite" aria-atomic="true" className="guide-story"><p className="mono red">{topic.accent}</p><h2 id="avatar-dialog-title">{topic.heading}</h2><p>{topic.body}</p><p>{topic.detail}</p></div>
         <div className="guide-controls"><button className="button" onClick={readAloud} disabled={!canSpeak}>{speaking ? <Square size={16} /> : <Volume2 size={18} />}{speaking ? 'Stop reading' : 'Read aloud'}</button><button className="text-link" onClick={() => choose(nextTopic.id)}>Next mode <ArrowRight size={18} /></button></div>
-        <p className="speech-note" role="status">{speechError || (canSpeak ? 'Voice uses your browser’s available text-to-speech. Play it when you like.' : 'Your browser doesn’t support text-to-speech. All introductions are available as text.')}</p>
+        {speechError || !canSpeak ? <p className="speech-note" role="status">{speechError || 'Voice playback is unavailable. You can read every introduction here.'}</p> : null}
       </div>
     </div>
   </Modal>

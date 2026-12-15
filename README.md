@@ -31,7 +31,7 @@ The portfolio uses hash routes, so every page can be linked directly and refresh
 
 - **Studio:** Overview, Projects, About, Contact, and five full project case studies.
 - **The rotation:** University Blue court grids, Chicago speed stripes, Court Purple glow and halftone, dark neon Volt, and monochrome Panda checks. Each colourway changes the full studio palette and sneaker stage; the selected colourway persists locally. Projects, About, and Contact have distinct background treatments.
-- **The Storybook:** seven original personal chapters, contents, progress controls, saved reading position, and optional browser narration.
+- **The Storybook:** a closed hardcover titled Kalyan, Unfiltered, seven original personal chapters, 3D page turns, clickable/draggable bottom corners, a synthesized paper-rustle sound with mute, saved reading position, and optional narration. A compact top-left arrow returns to Off the Clock in every world.
 - **Alien Signal:** four playful power modes, changing banter, and an original sci-fi soundtrack.
 - **The AI Lab:** project selection with overview, pipeline, and evidence views. This is a curated project explorer, not live model inference.
 - **The Workbench:** an embedded-system flow diagram and an interactive sample RFID billing state machine. Sample items and prices are fictional; no hardware is connected.
@@ -66,7 +66,7 @@ npm run build
 npm test
 ```
 
-On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Thirty-eight browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, KK branding, route backgrounds, navigation/history, project filters and repository destinations, direct entry and exit for all seven worlds, the final chapter exit, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility including Volt/Panda studio contrast, reduced motion, and unknown-route recovery.
+On Windows, tests use installed Google Chrome. On Linux/macOS and in CI, they use Playwright Chromium. Forty-two browser scenarios run across desktop (1536×1024) and mobile (390×844): all routes and artwork, console/network health, five colourways and persistence, KK branding, route backgrounds, navigation/history, project filters and repository destinations, direct entry and exit for all seven worlds, the hardcover, corner clicks and drags, page animation, real paper-turn audio and mute, closing the book, chapter controls and persistence, avatar focus, narration lifecycle, real Web Audio start/stop and volume, project explorer tabs, billing calculations/checkout/reset, food choices, project search, sports/cinema controls, PDF and clipboard, automated axe accessibility including Volt/Panda studio contrast, reduced motion, and unknown-route recovery.
 
 Speech tests stub the speech engine to verify the requested text and lifecycle; actual voice availability, pronunciation, and audible playback depend on the browser and operating system. Clipboard requires a secure context or localhost. No external provider requests are needed by the app.
 
@@ -80,7 +80,7 @@ The Vite base is `/Portfolio_SneakerTheme/`. Runtime image and resume URLs are c
 | --- | --- |
 | `src/data/portfolio.ts` | Identity, links, avatar stories, project details, skills |
 | `src/components/` | Header, hero, projects, biography, hobbies, avatar guide, contact, shared controls |
-| `src/styles.css`, `src/redesign.css`, `src/polish.css` | Shared controls, five palettes, studio/world layouts, page backgrounds, motion and responsive rules |
+| `src/styles.css`, `src/redesign.css`, `src/polish.css`, `src/storybook.css` | Shared controls, five palettes, studio/world layouts, page backgrounds, motion and responsive rules |
 | `src/data/worlds.ts` | Colourways, seven worlds, chapter copy, project pipelines |
 | `src/data/projectDetails.ts` | Problem, workflow, and output explanations shared by the AI Lab and case studies |
 | `src/audio/AlienSignal.ts` | Original synthesized music composition and audio lifecycle |
